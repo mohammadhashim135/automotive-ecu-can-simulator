@@ -2,7 +2,7 @@
 
 A Streamlit dashboard for exploring a **software-simulated vehicle network**. It creates virtual engine, transmission, and battery ECUs that exchange CAN messages, respond to diagnostic requests, and react to simulated faults.
 
-> **No car is required.** The default setup uses an in-memory virtual CAN bus. This project is for software-in-the-loop learning and testing; it does not connect to or validate a real vehicle or physical CAN hardware.
+> The default setup runs on an in-memory virtual CAN bus for software-in-the-loop learning and testing.
 
 ---
 
@@ -185,4 +185,4 @@ git push origin feature/my-change
 
 ## 👨‍💻 Author
 
-Developed by [Mohammad Hashim](https://github.com/mohammadhashim135).
+Designed & Engineered by [Mohammad Hashim](https://github.com/mohammadhashim135).

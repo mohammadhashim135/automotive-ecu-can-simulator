@@ -563,9 +563,13 @@ def main() -> None:
             f"- **DBC Database:** `vehicle_network.dbc`\n"
             f"- **E2E Integrity:** `SAE J1850 CRC-8 (C99)`"
         )
-        st.caption(
-            "Scope: Software-simulated VirtualBus network & core ISO 14229/15765 concepts "
-            "(no physical CAN hardware connected)."
+        st.caption("VirtualBus simulation · ISO 14229 / 15765 diagnostics")
+        st.markdown(
+            "<div style='margin-top:18px; padding-top:10px; border-top:1px solid rgba(148,163,184,.22);'>"
+            "<span class='oem-kicker' style='font-size:.66rem;'>Designed &amp; Engineered by</span><br>"
+            "<span style='color:#d7e2ee; font-size:.82rem; font-weight:600;'>Mohammad Hashim</span>"
+            "</div>",
+            unsafe_allow_html=True,
         )
 
     if sim.status == SimulationStatus.RUNNING:
