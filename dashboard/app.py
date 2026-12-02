@@ -1,12 +1,14 @@
 """Streamlit Automotive ECU Diagnostics & CAN Bus Monitoring Dashboard.
 
-Strictly decoupled from core ECU/CAN/UDS protocol modules: interacts only via
-the public `SimulationEngine` and `reports.test_runner` interfaces.
+Styled as an OEM luxury-vehicle SIL diagnostic & telemetry engineering bench,
+strictly decoupled from core ECU/CAN/UDS protocol modules via `SimulationEngine`
+and `reports.test_runner`.
 """
 
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 import sys
 import time
@@ -28,56 +30,138 @@ from simulation import SimulationEngine, SimulationStatus
 
 _CUSTOM_CSS = """
 <style>
+    .stApp {
+        background: radial-gradient(circle at 18% 0%, #141A24 0%, #090B0F 60%);
+    }
     .block-container {
-        padding-top: 1.4rem;
-        padding-bottom: 2rem;
+        padding-top: 1.25rem;
+        padding-bottom: 2.2rem;
+        max-width: 1440px;
+    }
+    /* Header Banner */
+    .oem-header {
+        background: linear-gradient(135deg, #131822 0%, #0D1017 100%);
+        border: 1px solid #262E3D;
+        border-top: 2px solid #C8A96E;
+        border-radius: 14px;
+        padding: 1.1rem 1.4rem;
+        margin-bottom: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .oem-kicker {
+        color: #C8A96E;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-bottom: 0.2rem;
+    }
+    .oem-title {
+        color: #F3F4F6;
+        font-size: 1.55rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin: 0;
+    }
+    .oem-sub {
+        color: #94A3B8;
+        font-size: 0.84rem;
+        margin-top: 0.25rem;
+    }
+    /* Instrument & ECU Cards */
+    .gauge-panel {
+        background: linear-gradient(160deg, #131822 0%, #0C1017 100%);
+        border: 1px solid #242C3A;
+        border-radius: 14px;
+        padding: 0.9rem 1rem 0.65rem 1rem;
+        text-align: center;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .gauge-label {
+        color: #9CA3AF;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 0.2rem;
     }
     .ecu-card {
-        background: linear-gradient(145deg, #131C2B 0%, #0F1724 100%);
-        border: 1px solid #23324A;
+        background: linear-gradient(155deg, #141923 0%, #0E121A 100%);
+        border: 1px solid #252D3B;
+        border-top: 2px solid #C8A96E;
         border-radius: 12px;
-        padding: 1rem 1.15rem;
+        padding: 0.95rem 1.1rem;
         margin-bottom: 0.75rem;
+        transition: border-color 0.2s ease;
     }
     .ecu-card-degraded {
-        border-color: #F59E0B;
-        box-shadow: 0 0 12px rgba(245, 158, 11, 0.14);
+        border-top-color: #F59E0B;
+        border-color: rgba(245, 158, 11, 0.55);
+        box-shadow: 0 0 16px rgba(245, 158, 11, 0.12);
     }
     .ecu-card-off {
-        border-color: #475569;
-        opacity: 0.85;
+        border-top-color: #64748B;
+        border-color: #334155;
+        opacity: 0.82;
+    }
+    .ecu-domain {
+        color: #C8A96E;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+    .ecu-name {
+        color: #F1F5F9;
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin-top: 2px;
     }
     .status-pill {
         display: inline-block;
         padding: 2px 10px;
         border-radius: 999px;
-        font-size: 0.75rem;
+        font-size: 0.70rem;
         font-weight: 700;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.08em;
     }
-    .pill-run { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid #10B981; }
-    .pill-degraded { background: rgba(245, 158, 11, 0.18); color: #FBBF24; border: 1px solid #F59E0B; }
-    .pill-off { background: rgba(100, 116, 139, 0.22); color: #94A3B8; border: 1px solid #64748B; }
-    .pill-reset { background: rgba(6, 182, 212, 0.18); color: #22D3EE; border: 1px solid #06B6D4; }
-    .pill-crit { background: rgba(239, 68, 68, 0.2); color: #F87171; border: 1px solid #EF4444; }
-    .pill-high { background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid #F59E0B; }
-    .pill-med { background: rgba(59, 130, 246, 0.2); color: #60A5FA; border: 1px solid #3B82F6; }
+    .pill-run { background: rgba(34, 197, 94, 0.14); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.5); }
+    .pill-degraded { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.55); }
+    .pill-off { background: rgba(100, 116, 139, 0.2); color: #94A3B8; border: 1px solid #475569; }
+    .pill-reset { background: rgba(56, 189, 248, 0.15); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.5); }
+    .pill-crit { background: rgba(239, 68, 68, 0.16); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.55); }
+    .pill-high { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.55); }
+    .pill-med { background: rgba(96, 165, 250, 0.16); color: #93C5FD; border: 1px solid rgba(96, 165, 250, 0.5); }
     .mono-badge {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        background: #1B263B;
-        color: #7DD3FC;
+        background: #1A212E;
+        color: #E2C992;
+        border: 1px solid #2C3647;
         padding: 2px 7px;
         border-radius: 6px;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
+        font-variant-numeric: tabular-nums;
     }
-    .bus-banner {
-        background: #101927;
-        border: 1px solid #223047;
-        border-radius: 10px;
+    .topology-box {
+        background: linear-gradient(180deg, #10141D 0%, #0B0E14 100%);
+        border: 1px solid #232B39;
+        border-radius: 12px;
         padding: 0.75rem 1rem;
         margin-bottom: 1rem;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.85rem;
+    }
+    .fault-row {
+        background: #111620;
+        border: 1px solid #222A38;
+        border-radius: 10px;
+        padding: 0.75rem 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+    [data-testid="stMetricValue"] {
+        font-variant-numeric: tabular-nums;
+        color: #F3F4F6;
     }
 </style>
 """
@@ -178,7 +262,114 @@ def _state_pill_html(state: str) -> str:
     return f"<span class='status-pill {cls}'>{state}</span>"
 
 
-def _render_ecu_card(col: Any, title: str, short_name: str, snap: Dict[str, Any], sim: SimulationEngine) -> None:
+def _render_arc_gauge(
+    label: str,
+    value: float,
+    max_val: float,
+    unit: str,
+    accent: str = "#C8A96E",
+    subtext: str = "",
+    decimals: int = 0,
+) -> str:
+    """Render a precision luxury-instrument SVG arc gauge."""
+    ratio = max(0.0, min(1.0, value / max_val if max_val > 0 else 0.0))
+    radius = 64
+    cx, cy = 90, 82
+    start_deg = 135.0
+    sweep_deg = 270.0
+    end_deg = start_deg + sweep_deg * ratio
+
+    def _pt(deg: float) -> tuple[float, float]:
+        rad = math.radians(deg)
+        return cx + radius * math.cos(rad), cy + radius * math.sin(rad)
+
+    sx, sy = _pt(start_deg)
+    bx, by = _pt(start_deg + sweep_deg)
+    ex, ey = _pt(end_deg)
+    large_bg = 1
+    large_fg = 1 if (sweep_deg * ratio) > 180.0 else 0
+    val_str = f"{value:.{decimals}f}"
+
+    return (
+        f"<div class='gauge-panel'>"
+        f"<div class='gauge-label'>{label}</div>"
+        f"<svg viewBox='0 0 180 132' width='100%' height='135'>"
+        f"<path d='M {sx:.1f} {sy:.1f} A {radius} {radius} 0 {large_bg} 1 {bx:.1f} {by:.1f}' "
+        f"fill='none' stroke='#222A38' stroke-width='10' stroke-linecap='round'/>"
+        f"<path d='M {sx:.1f} {sy:.1f} A {radius} {radius} 0 {large_fg} 1 {ex:.1f} {ey:.1f}' "
+        f"fill='none' stroke='{accent}' stroke-width='10' stroke-linecap='round'/>"
+        f"<text x='{cx}' y='{cy + 4}' text-anchor='middle' fill='#F3F4F6' "
+        f"font-size='24' font-weight='600' font-family='ui-monospace, monospace'>{val_str}</text>"
+        f"<text x='{cx}' y='{cy + 22}' text-anchor='middle' fill='#94A3B8' "
+        f"font-size='11' letter-spacing='1.5'>{unit}</text>"
+        f"<text x='{cx}' y='124' text-anchor='middle' fill='#C8A96E' "
+        f"font-size='10.5' font-weight='600'>{subtext}</text>"
+        f"</svg></div>"
+    )
+
+
+def _render_topology_svg(snapshot: Dict[str, Any]) -> str:
+    """Render an OEM chassis CAN-bus topology schematic with live node states."""
+    color_map = {
+        "RUN": "#22C55E",
+        "DEGRADED": "#F59E0B",
+        "OFF": "#64748B",
+        "RESETTING": "#38BDF8",
+    }
+    eng = snapshot["ecus"]["EngineECU"]
+    tcu = snapshot["ecus"]["TCU"]
+    bms = snapshot["ecus"]["BMS"]
+    c_eng = color_map.get(eng["state"], "#C8A96E")
+    c_tcu = color_map.get(tcu["state"], "#C8A96E")
+    c_bms = color_map.get(bms["state"], "#C8A96E")
+
+    return (
+        "<div class='topology-box'>"
+        "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'>"
+        "<span style='color:#C8A96E;font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;'>"
+        "Vehicle Powertrain &amp; Diagnostic Bus Topology (500 kbps Classical 11-bit CAN)</span>"
+        "<span style='color:#94A3B8;font-size:0.75rem;'>Functional Broadcast: <code>0x7DF</code></span>"
+        "</div>"
+        "<svg viewBox='0 0 960 112' width='100%' height='108'>"
+        "<line x1='90' y1='86' x2='870' y2='86' stroke='#C8A96E' stroke-width='3' stroke-linecap='round'/>"
+        "<text x='480' y='104' text-anchor='middle' fill='#94A3B8' font-size='11' "
+        "font-family='ui-monospace, monospace'>VIRTUAL CAN BACKBONE (python-can VirtualBus / SocketCAN)</text>"
+        # EngineECU
+        f"<rect x='30' y='10' width='200' height='56' rx='10' fill='#141A24' stroke='{c_eng}' stroke-width='1.8'/>"
+        f"<circle cx='48' cy='28' r='5' fill='{c_eng}'/>"
+        "<text x='62' y='32' fill='#F3F4F6' font-size='13' font-weight='600'>EngineECU (ECM)</text>"
+        "<text x='48' y='52' fill='#94A3B8' font-size='11' font-family='ui-monospace, monospace'>0x100 · UDS 0x7E0/7E8</text>"
+        f"<line x1='130' y1='66' x2='130' y2='86' stroke='{c_eng}' stroke-width='2'/>"
+        # TCU
+        f"<rect x='265' y='10' width='200' height='56' rx='10' fill='#141A24' stroke='{c_tcu}' stroke-width='1.8'/>"
+        f"<circle cx='283' cy='28' r='5' fill='{c_tcu}'/>"
+        "<text x='297' y='32' fill='#F3F4F6' font-size='13' font-weight='600'>Transmission (TCU)</text>"
+        "<text x='283' y='52' fill='#94A3B8' font-size='11' font-family='ui-monospace, monospace'>0x200 · UDS 0x7E1/7E9</text>"
+        f"<line x1='365' y1='66' x2='365' y2='86' stroke='{c_tcu}' stroke-width='2'/>"
+        # BMS
+        f"<rect x='500' y='10' width='200' height='56' rx='10' fill='#141A24' stroke='{c_bms}' stroke-width='1.8'/>"
+        f"<circle cx='518' cy='28' r='5' fill='{c_bms}'/>"
+        "<text x='532' y='32' fill='#F3F4F6' font-size='13' font-weight='600'>Battery Mgmt (BMS)</text>"
+        "<text x='518' y='52' fill='#94A3B8' font-size='11' font-family='ui-monospace, monospace'>0x300 · UDS 0x7E2/7EA</text>"
+        f"<line x1='600' y1='66' x2='600' y2='86' stroke='{c_bms}' stroke-width='2'/>"
+        # UDS Tester
+        "<rect x='735' y='10' width='195' height='56' rx='10' fill='#141A24' stroke='#C8A96E' stroke-width='1.5' stroke-dasharray='5 3'/>"
+        "<circle cx='753' cy='28' r='5' fill='#C8A96E'/>"
+        "<text x='767' y='32' fill='#E2C992' font-size='13' font-weight='600'>OBD / UDS Tester</text>"
+        "<text x='753' y='52' fill='#94A3B8' font-size='11' font-family='ui-monospace, monospace'>ISO-TP · ISO 14229</text>"
+        "<line x1='832' y1='66' x2='832' y2='86' stroke='#C8A96E' stroke-width='2'/>"
+        "</svg></div>"
+    )
+
+
+def _render_ecu_card(
+    col: Any,
+    domain: str,
+    title: str,
+    short_name: str,
+    snap: Dict[str, Any],
+    sim: SimulationEngine,
+) -> None:
     with col:
         state = snap["state"]
         card_cls = "ecu-card"
@@ -189,26 +380,26 @@ def _render_ecu_card(col: Any, title: str, short_name: str, snap: Dict[str, Any]
 
         st.markdown(
             f"<div class='{card_cls}'>"
-            f"<div style='display:flex;justify-content:space-between;align-items:center;'>"
-            f"<strong>{title}</strong>{_state_pill_html(state)}"
-            f"</div>"
-            f"<div style='margin-top:6px;font-size:0.82rem;color:#9FB0C7;'>"
+            f"<div style='display:flex;justify-content:space-between;align-items:flex-start;'>"
+            f"<div><div class='ecu-domain'>{domain}</div><div class='ecu-name'>{title}</div></div>"
+            f"{_state_pill_html(state)}</div>"
+            f"<div style='margin-top:8px;font-size:0.80rem;color:#94A3B8;'>"
             f"ID <span class='mono-badge'>0x{snap['ecu_id']:02X}</span> &nbsp;"
             f"TX <span class='mono-badge'>{snap['tx_can_id']}</span> @ {snap.get('tx_cycle_ms', '-')}ms &nbsp;"
             f"UDS <span class='mono-badge'>{snap.get('diag_req_id')}/{snap.get('diag_resp_id')}</span>"
             f"</div>"
-            f"<div style='margin-top:4px;font-size:0.78rem;color:#7D91AD;'>"
-            f"Session: <b>{snap.get('uds_session', 'DEFAULT')}</b> | SW: <code>{snap.get('software_version', '')}</code>"
+            f"<div style='margin-top:6px;font-size:0.77rem;color:#7E8FA6;'>"
+            f"Session: <b style='color:#E2C992;'>{snap.get('uds_session', 'DEFAULT')}</b> &nbsp;|&nbsp; "
+            f"SW: <code>{snap.get('software_version', '')}</code>"
             f"</div></div>",
             unsafe_allow_html=True,
         )
 
         m1, m2, m3 = st.columns(3)
-        m1.metric("TX Frames", snap["tx_count"])
-        m2.metric("RX Frames", snap["rx_count"])
+        m1.metric("TX", snap["tx_count"])
+        m2.metric("RX", snap["rx_count"])
         m3.metric("Errors", snap["error_count"])
 
-        # Key signals cleanly formatted with units
         unit_map = {
             "EngineRPM": "rpm",
             "EngineCoolantTemp": "°C",
@@ -226,7 +417,6 @@ def _render_ecu_card(col: Any, title: str, short_name: str, snap: Dict[str, Any]
         ]
         st.dataframe(pd.DataFrame(sig_rows), width="stretch", hide_index=True)
 
-        # Operating State Control & DTC Indicator
         b1, b2 = st.columns(2)
         if state == "OFF":
             if b1.button("Power ON (RUN)", key=f"on_{short_name}", width="stretch"):
@@ -287,7 +477,6 @@ def _execute_uds_action(
             },
         )
 
-    # Capture ISO-TP diagnostic CAN frames generated by this request
     new_frames = sim.bus_manager.history[before_len:]
     st.session_state.last_isotp_trace = [
         {
@@ -309,23 +498,34 @@ def _execute_uds_action(
 def main() -> None:
     st.set_page_config(
         page_title="Automotive ECU Diagnostics & CAN Simulator",
-        page_icon="🚗",
+        page_icon="🚘",
         layout="wide",
     )
     st.markdown(_CUSTOM_CSS, unsafe_allow_html=True)
     _init_session_state()
     sim: SimulationEngine = st.session_state.sim_engine
 
-    # ---- Header ----
-    st.title("🚗 Automotive ECU Diagnostics & CAN Bus Simulation Platform")
-    st.caption(
-        "Software-in-the-Loop (SIL) Vehicle Network | EngineECU • TCU • BMS | Classical 11-bit CAN + "
-        "DBC (cantools) + ISO-TP/UDS + Embedded C99 CRC-8/Debounce"
+    # Preserve accessible st.title for AppTest & screen readers while styling bespoke OEM banner
+    st.title("Automotive ECU Diagnostics & CAN Bus Simulation Platform")
+    st.markdown(
+        "<div class='oem-header'>"
+        "<div>"
+        "<div class='oem-kicker'>Bespoke Powertrain &amp; Diagnostics Engineering Bench</div>"
+        "<div class='oem-sub'>3-ECU Software-in-the-Loop Network · Classical 11-bit CAN · DBC (cantools) · ISO-TP / UDS · Embedded C99 Core</div>"
+        "</div>"
+        "<div>"
+        f"<span class='mono-badge'>CAN: {sim.config.can.interface.upper()}</span> &nbsp;"
+        f"<span class='mono-badge'>C99 CORE: {'GCC ACTIVE' if is_c_backend_active() else 'PY FALLBACK'}</span>"
+        "</div></div>",
+        unsafe_allow_html=True,
     )
 
-    # ---- Sidebar: Simulation Controls & Driver Demand ----
+    # ---- Sidebar: Simulation Bench Controls ----
     with st.sidebar:
-        st.header("🎛️ Simulation Bench")
+        st.markdown(
+            "<div class='oem-kicker' style='margin-bottom:8px;'>Bench Control Unit</div>",
+            unsafe_allow_html=True,
+        )
         c1, c2, c3 = st.columns(3)
         if c1.button("▶ Start", width="stretch", type="primary"):
             sim.start()
@@ -355,16 +555,17 @@ def main() -> None:
         sim.set_engine_throttle(float(throttle))
 
         st.divider()
-        st.subheader("System Stack")
+        st.markdown("**Bus & Protocol Specification**")
         st.markdown(
-            f"- **CAN Backend:** `{sim.config.can.interface}` (`{sim.config.can.channel}`)\n"
-            f"- **Bitrate:** `{sim.config.can.bitrate:,} bps` (Classical 8B)\n"
-            f"- **C99 Core (GCC):** `{'Active' if is_c_backend_active() else 'Python Fallback'}`\n"
-            f"- **DBC:** `vehicle_network.dbc`"
+            f"- **Interface:** `{sim.config.can.interface}` (`{sim.config.can.channel}`)\n"
+            f"- **Frame Format:** `11-bit Standard, 8B Classical`\n"
+            f"- **Nominal Bitrate:** `{sim.config.can.bitrate:,} bps`\n"
+            f"- **DBC Database:** `vehicle_network.dbc`\n"
+            f"- **E2E Integrity:** `SAE J1850 CRC-8 (C99)`"
         )
-        st.info(
-            "Simulation Notice: VirtualBus models software CAN routing and core ISO 14229/15765 "
-            "concepts—not physical CAN hardware."
+        st.caption(
+            "Scope: Software-simulated VirtualBus network & core ISO 14229/15765 concepts "
+            "(no physical CAN hardware connected)."
         )
 
     if sim.status == SimulationStatus.RUNNING:
@@ -373,57 +574,102 @@ def main() -> None:
 
     snapshot = sim.get_network_snapshot()
 
-    # ---- Top KPI Bar ----
+    # ---- Executive Telemetry KPI Strip ----
     active_faults = sum(1 for f in snapshot["faults"] if f["active"])
     active_dtcs_count = sum(1 for d in snapshot["dtcs"] if d["active"])
     k1, k2, k3, k4, k5, k6 = st.columns(6)
-    k1.metric("Bench Status", snapshot["status"])
+    k1.metric("Bench Mode", snapshot["status"])
     k2.metric("Sim Clock", f"{snapshot['sim_time_ms']:.0f} ms")
-    k3.metric("CAN Frames TX", snapshot["bus_tx_count"])
-    k4.metric("Bus Errors", sum(e["error_count"] for e in snapshot["ecus"].values()))
-    k5.metric("Active Faults", active_faults)
+    k3.metric("CAN Frames TX", f"{snapshot['bus_tx_count']:,}")
+    k4.metric("Bus/CRC Errors", sum(e["error_count"] for e in snapshot["ecus"].values()))
+    k5.metric("Injected Faults", active_faults)
     k6.metric("Active / Stored DTCs", f"{active_dtcs_count} / {len(snapshot['dtcs'])}")
-
-    # ---- Virtual CAN Topology Banner ----
-    eng_st = snapshot["ecus"]["EngineECU"]["state"]
-    tcu_st = snapshot["ecus"]["TCU"]["state"]
-    bms_st = snapshot["ecus"]["BMS"]["state"]
-    st.markdown(
-        f"<div class='bus-banner'>"
-        f"<strong>VIRTUAL CAN BUS (500 kbps | 11-bit Classical)</strong> &nbsp;::&nbsp; "
-        f"EngineECU [0x100/0x7E0] {_state_pill_html(eng_st)} &nbsp;◀══▶&nbsp; "
-        f"TCU [0x200/0x7E1] {_state_pill_html(tcu_st)} &nbsp;◀══▶&nbsp; "
-        f"BMS [0x300/0x7E2] {_state_pill_html(bms_st)} &nbsp;◀══▶&nbsp; "
-        f"UDS Tester [0x7DF]"
-        f"</div>",
-        unsafe_allow_html=True,
-    )
 
     tabs = st.tabs(
         [
-            "🚘 Network & ECUs",
-            "📈 Live Telemetry Charts",
-            "📡 Live CAN Monitor",
-            "🛠️ UDS Diagnostic Console",
-            "⚠️ Fault Injection & Comm Errors",
-            "✅ Automated Test Results",
+            "🚘 Vehicle Cockpit & ECUs",
+            "📈 Telemetry Analytics",
+            "📡 CAN Bus Analyzer",
+            "🛠️ UDS Diagnostic Suite",
+            "⚠️ Fault & Watchdog Matrix",
+            "✅ Verification Suite",
         ]
     )
 
-    # ---- Tab 1: Vehicle Network & 3 ECU Cards ----
+    # ---- Tab 1: Luxury Instrument Cluster, Topology & 3 ECUs ----
     with tabs[0]:
-        col1, col2, col3 = st.columns(3)
-        _render_ecu_card(col1, "Engine Control Unit", "EngineECU", snapshot["ecus"]["EngineECU"], sim)
-        _render_ecu_card(col2, "Transmission Control Unit", "TCU", snapshot["ecus"]["TCU"], sim)
-        _render_ecu_card(col3, "Battery Management System", "BMS", snapshot["ecus"]["BMS"], sim)
+        eng_sigs = snapshot["ecus"]["EngineECU"]["signals"]
+        tcu_sigs = snapshot["ecus"]["TCU"]["signals"]
+        bms_sigs = snapshot["ecus"]["BMS"]["signals"]
 
-        st.subheader("Stored & Active Diagnostic Trouble Codes (DTC Memory)")
+        gear_val = int(round(tcu_sigs.get("CurrentGear", 0)))
+        gear_txt = "R" if gear_val == -1 else ("N" if gear_val == 0 else f"D{gear_val}")
+
+        g1, g2, g3, g4 = st.columns(4)
+        g1.markdown(
+            _render_arc_gauge(
+                "Engine Speed",
+                eng_sigs.get("EngineRPM", 0.0),
+                8000.0,
+                "RPM",
+                accent="#C8A96E",
+                subtext=f"THROTTLE {eng_sigs.get('ThrottlePos', 0.0):.0f}%",
+            ),
+            unsafe_allow_html=True,
+        )
+        g2.markdown(
+            _render_arc_gauge(
+                "Vehicle Speed",
+                tcu_sigs.get("VehicleSpeed", 0.0),
+                260.0,
+                "KM/H",
+                accent="#E2C992",
+                subtext=f"GEAR {gear_txt}",
+                decimals=1,
+            ),
+            unsafe_allow_html=True,
+        )
+        coolant = eng_sigs.get("EngineCoolantTemp", 0.0)
+        g3.markdown(
+            _render_arc_gauge(
+                "Thermal Core",
+                coolant,
+                140.0,
+                "°C COOLANT",
+                accent="#EF4444" if coolant >= 110.0 else "#38BDF8",
+                subtext=f"TRANS OIL {tcu_sigs.get('TransOilTemp', 0.0):.0f}°C",
+                decimals=1,
+            ),
+            unsafe_allow_html=True,
+        )
+        volt = bms_sigs.get("BatteryVoltage", 0.0)
+        g4.markdown(
+            _render_arc_gauge(
+                "Electrical Bus",
+                volt,
+                16.0,
+                "VOLTS",
+                accent="#F59E0B" if volt < 11.5 else "#22C55E",
+                subtext=f"SOC {bms_sigs.get('BatterySOC', 0.0):.1f}% · {bms_sigs.get('BatteryCurrent', 0.0):+.1f}A",
+                decimals=2,
+            ),
+            unsafe_allow_html=True,
+        )
+
+        st.markdown(_render_topology_svg(snapshot), unsafe_allow_html=True)
+
+        col1, col2, col3 = st.columns(3)
+        _render_ecu_card(col1, "Powertrain Domain", "EngineECU", "EngineECU", snapshot["ecus"]["EngineECU"], sim)
+        _render_ecu_card(col2, "Drivetrain Domain", "Transmission ECU", "TCU", snapshot["ecus"]["TCU"], sim)
+        _render_ecu_card(col3, "Energy Domain", "Battery Mgmt (BMS)", "BMS", snapshot["ecus"]["BMS"], sim)
+
+        st.subheader("Diagnostic Trouble Code (DTC) Ledger")
         if snapshot["dtcs"]:
             st.dataframe(pd.DataFrame(snapshot["dtcs"]), width="stretch", hide_index=True)
         else:
-            st.info("All three ECUs report clean DTC memory.")
+            st.info("All vehicle domains nominal — zero DTCs stored.")
 
-    # ---- Tab 2: Live Telemetry Time-Series Charts ----
+    # ---- Tab 2: Live Telemetry Charts ----
     with tabs[1]:
         st.subheader("Real-Time Vehicle Telemetry Trends")
         hist_df = pd.DataFrame(st.session_state.telemetry_history)
@@ -433,29 +679,34 @@ def main() -> None:
             with ch1:
                 st.markdown("**Powertrain: Engine RPM & Throttle (%)**")
                 st.line_chart(hist_idx[["EngineRPM", "ThrottlePos"]])
-                st.markdown("**Vehicle Speed (km/h)**")
+                st.markdown("**Drivetrain: Vehicle Speed (km/h)**")
                 st.line_chart(hist_idx[["VehicleSpeed"]])
             with ch2:
-                st.markdown("**Thermal: Engine Coolant & Transmission Oil (°C)**")
+                st.markdown("**Thermal: Coolant & Transmission Oil (°C)**")
                 st.line_chart(hist_idx[["EngineCoolantTemp", "TransOilTemp"]])
-                st.markdown("**Electrical: Battery Voltage (V) & SOC (%)**")
+                st.markdown("**Energy: Battery Voltage (V) & SOC (%)**")
                 st.line_chart(hist_idx[["BatteryVoltage", "BatterySOC"]])
         else:
-            st.info("Step or start the simulation to plot live telemetry.")
+            st.info("Start or step the simulation to record telemetry history.")
 
-    # ---- Tab 3: Live CAN Frame Monitor & DBC Decoded Signals ----
+    # ---- Tab 3: CAN Bus Analyzer ----
     with tabs[2]:
-        st.subheader("Live CAN Bus Monitor (11-bit ID, DLC, Hex Payload & DBC-Decoded Signals)")
+        st.subheader("Live CAN Bus Analyzer (11-bit ID, DLC, Hex Payload & DBC Signals)")
         fcol1, fcol2, fcol3 = st.columns([2, 2, 1])
         id_filter = fcol1.selectbox(
-            "Filter by CAN ID",
-            ["All Frames", "0x100 (ENG_STATUS_1)", "0x200 (TCU_STATUS_1)", "0x300 (BMS_STATUS_1)", "Diagnostic (0x7DF-0x7EF)"],
+            "Filter by Arbitration ID",
+            [
+                "All Frames",
+                "0x100 (ENG_STATUS_1)",
+                "0x200 (TCU_STATUS_1)",
+                "0x300 (BMS_STATUS_1)",
+                "Diagnostic (0x7DF-0x7EF)",
+            ],
         )
-        limit = fcol2.slider("Max rows displayed", 10, 250, 50)
-        log_text = sim.export_can_log_text()
+        limit = fcol2.slider("Frames displayed", 10, 250, 50)
         fcol3.download_button(
-            "⬇ Export Log",
-            data=log_text,
+            "⬇ Export CAN Log",
+            data=sim.export_can_log_text(),
             file_name="can_bus_capture.log",
             mime="text/plain",
             width="stretch",
@@ -474,9 +725,9 @@ def main() -> None:
         else:
             st.info("No matching CAN frames captured yet.")
 
-    # ---- Tab 4: UDS Diagnostic Request Interface ----
+    # ---- Tab 4: UDS Diagnostic Suite ----
     with tabs[3]:
-        st.subheader("UDS Tester Console (ISO 14229 Concepts over ISO-TP)")
+        st.subheader("UDS Diagnostic Tester (ISO 14229 Concepts over ISO-TP)")
         dcol1, dcol2 = st.columns([1.1, 1.9])
         with dcol1:
             target_ecu = st.selectbox("Target ECU", ["EngineECU", "TCU", "BMS"])
@@ -533,7 +784,7 @@ def main() -> None:
                 )
 
         with dcol2:
-            st.markdown("**UDS Request / Response Log**")
+            st.markdown("**UDS Transaction Ledger**")
             if st.session_state.uds_history:
                 st.dataframe(
                     pd.DataFrame(st.session_state.uds_history),
@@ -541,7 +792,7 @@ def main() -> None:
                     hide_index=True,
                 )
             else:
-                st.info("Use the Quick Actions or Send UDS Request to inspect responses.")
+                st.info("Execute a Quick Action or send a UDS request to inspect protocol responses.")
 
             st.markdown("**ISO-TP Frame Segmentation Trace (Last UDS Transaction)**")
             if st.session_state.last_isotp_trace:
@@ -551,12 +802,12 @@ def main() -> None:
                     hide_index=True,
                 )
             else:
-                st.caption("Multi-frame transfers (e.g. `22 F1 90`) will display SF/FF/FC/CF frames here.")
+                st.caption("Multi-frame transfers (e.g. `22 F1 90`) display `SF / FF / FC / CF` CAN frames here.")
 
-    # ---- Tab 5: Fault Injection & Communication Error Monitoring ----
+    # ---- Tab 5: Fault Injection & Watchdog Matrix ----
     with tabs[4]:
-        st.subheader("Fault Injection Matrix (7 Configurable Automotive Faults)")
-        top_f1, top_f2 = st.columns([1, 4])
+        st.subheader("Fault Injection Matrix (7 Configurable Faults)")
+        top_f1, _ = st.columns([1.2, 4.8])
         if top_f1.button("Clear All Faults", width="stretch"):
             sim.clear_all_faults()
             sim.run_for(60.0)
@@ -567,15 +818,15 @@ def main() -> None:
             c_info, c_dtc, c_action = st.columns([4.2, 2.0, 1.1])
             sev = fault["severity"]
             sev_cls = {"CRITICAL": "pill-crit", "HIGH": "pill-high", "MEDIUM": "pill-med"}.get(sev, "pill-med")
-            state_badge = "🔴 ACTIVE" if fault["active"] else "⚪ INACTIVE"
+            state_badge = "🔴 ACTIVE" if fault["active"] else "⚪ STANDBY"
             c_info.markdown(
                 f"**{fault['name']}** <span class='mono-badge'>{fault['fault_id']}</span> — {state_badge}  \n"
-                f"<span style='color:#9FB0C7;font-size:0.86rem;'>{fault['description']} "
-                f"(Condition: <i>{fault['detection_condition']}</i>)</span>",
+                f"<span style='color:#94A3B8;font-size:0.85rem;'>{fault['description']} "
+                f"(Trigger: <i>{fault['detection_condition']}</i>)</span>",
                 unsafe_allow_html=True,
             )
             c_dtc.markdown(
-                f"ECU: `{fault['target_ecu']}` | DTC: <span class='mono-badge'>{fault['associated_dtc']}</span>  \n"
+                f"Target: `{fault['target_ecu']}` &nbsp;|&nbsp; DTC: <span class='mono-badge'>{fault['associated_dtc']}</span>  \n"
                 f"<span class='status-pill {sev_cls}'>{sev}</span>",
                 unsafe_allow_html=True,
             )
@@ -600,8 +851,8 @@ def main() -> None:
                 comm_rows.append(
                     {
                         "Receiver ECU": ecu_name,
-                        "Peer ECU": detail["peer"],
-                        "Monitored ID": detail["can_id"],
+                        "Monitored Peer": detail["peer"],
+                        "CAN ID": detail["can_id"],
                         "Timeout (ms)": detail["timeout_ms"],
                         "Last RX (ms)": detail["last_rx_ms"],
                         "RX Count": detail["rx_count"],
@@ -612,10 +863,10 @@ def main() -> None:
                 )
         st.dataframe(pd.DataFrame(comm_rows), width="stretch", hide_index=True)
 
-    # ---- Tab 6: Automated Pytest Results ----
+    # ---- Tab 6: Verification Suite ----
     with tabs[5]:
-        st.subheader("Automated Pytest Verification & PASS/FAIL Reports")
-        b_col1, b_col2, b_col3 = st.columns([1.4, 1.2, 3])
+        st.subheader("Automated Verification Suite & PASS/FAIL Reports")
+        b_col1, b_col2, _ = st.columns([1.4, 1.3, 3.3])
         if b_col1.button("▶ Run Full Pytest Suite", type="primary", width="stretch"):
             with st.spinner("Executing pytest suite and generating HTML/XML/JSON/MD reports..."):
                 run_test_suite()
@@ -641,9 +892,7 @@ def main() -> None:
             r4.metric("Duration", f"{rep['duration_s']} s")
             st.caption(f"Last Generated: {rep['generated_at_utc']}")
 
-            status_filter = st.radio(
-                "Filter Test Cases", ["ALL", "PASS", "FAIL"], horizontal=True
-            )
+            status_filter = st.radio("Filter Test Cases", ["ALL", "PASS", "FAIL"], horizontal=True)
             cases = rep["cases"]
             if status_filter != "ALL":
                 cases = [c for c in cases if c["status"] == status_filter]

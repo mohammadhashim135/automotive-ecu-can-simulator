@@ -1,116 +1,190 @@
-# Automotive ECU Diagnostics & CAN Bus Simulation Platform
+# 🚘 Automotive ECU Diagnostics & CAN Bus Simulator
 
-A modular, deterministic software-in-the-loop (SIL) automotive simulation platform built with **Python 3**, **Embedded C99 (GCC)**, **`python-can`**, **`cantools`**, **ISO-TP / UDS (ISO 14229 concepts)**, **`pytest`**, and **Streamlit**.
+A Streamlit dashboard for exploring a **software-simulated vehicle network**. It creates virtual engine, transmission, and battery ECUs that exchange CAN messages, respond to diagnostic requests, and react to simulated faults.
 
-> **Scope & Compliance Notice**
-> - Communication runs over `python-can` `VirtualBus` (Windows/macOS/Linux) with optional Linux `SocketCAN` (`vcan0`)—it does **not** simulate physical CAN transceiver hardware or electrical bus timing.
-> - Diagnostic services implement core **ISO 14229-1 (UDS)** and **ISO 15765-2 (ISO-TP)** concepts accurately for the documented scope without claiming full automotive standards compliance.
+> **No car is required.** The default setup uses an in-memory virtual CAN bus. This project is for software-in-the-loop learning and testing; it does not connect to or validate a real vehicle or physical CAN hardware.
 
 ---
 
-## Key Features
+# 📌 Overview
 
-- **3 Independent Virtual ECUs**: `EngineECU` (`0x100`), `TransmissionECU` (`0x200`), and `BMSECU` (`0x300`) with configurable operating states (`OFF`, `INIT`, `RUN`, `DEGRADED`, `RESETTING`), closed-loop signal coupling, peer timeout supervision, and per-ECU DTC memory.
-- **DBC-Driven Encoding/Decoding (`cantools`)**: [dbc/vehicle_network.dbc](dbc/vehicle_network.dbc) exercises both **Intel (little-endian)** and **Motorola (big-endian)** signals, **signed** and **unsigned** types, scaling, and non-zero offsets.
-- **Embedded C99 Core (`GCC` + `ctypes`)**: [ecu/c_core/ecu_core.c](ecu/c_core/ecu_core.c) implements **SAE J1850 CRC-8** E2E frame integrity and **AUTOSAR-style counter fault debouncing** (with a parity-tested pure-Python fallback).
-- **ISO-TP & UDS Diagnostics**: Supports Single Frame, First Frame, Consecutive Frame, and Flow Control (`SF/FF/CF/FC`) plus UDS `0x10` (Session Control), `0x11` (Simulated ECU Reset), `0x22` (Read DID, including multi-frame VIN `0xF190`), `0x19` (Read DTC Info), `0x14` (Clear DTCs), `0x3E` (Tester Present), and `0x7F` Negative Response Codes (`0x11`, `0x12`, `0x13`, `0x22`, `0x31`, `0x7E`, `0x7F`).
-- **7 Configurable Faults**: Engine overheating (`P0217`), low battery voltage (`P0562`), high transmission oil temp (`P0218`), missing CAN message (`U0101`), ECU communication timeout (`U0100`), invalid CAN payload CRC (`U0401`), and diagnostic request timeout (`U0001`).
-- **Automated Verification & Reporting**: `pytest` suite covering unit, protocol, boundary-value, timeout, fault-injection, UI `AppTest`, and regression tests with HTML, JUnit XML, JSON, and Markdown PASS/FAIL reports.
-- **Streamlit Dashboard**: Start/Stop/Reset controls, 3-ECU telemetry cards, live CAN monitor, UDS tester console, fault injection panel, and live test runner.
+The simulator lets you interact with a small virtual vehicle network and inspect how its components behave. You can:
+
+* View simulated engine, transmission, and battery signals
+* Observe CAN traffic between the virtual ECUs
+* Inject faults and inspect the resulting diagnostic trouble codes (DTCs)
+* Send supported UDS diagnostic requests, including reading data and DTCs
+* Reset simulated ECUs and clear stored DTCs
+* Run automated checks for the simulator's software behavior
+
+The CAN, ISO-TP, and UDS features cover the documented project scope. They are not a certification of full ISO or OEM compliance.
 
 ---
 
-## Project Structure
+# 🚀 Features
 
-```text
-automotive-ecu-can-simulator/
-├── can_network/          # Classical 11-bit CANFrame, E2E CRC-8 checks, VirtualBus / SocketCAN manager
-├── config/               # Centralized settings dataclasses & structured logging
-├── dashboard/            # Decoupled Streamlit monitoring & diagnostic UI (app.py)
-├── dbc/                  # vehicle_network.dbc & cantools DBCCodec
-├── diagnostics/          # ISO-TP transport (SF/FF/CF/FC), UDSServer, UDSClient
-├── docs/                 # Architecture diagram, protocol captures, interview Q&A
-├── ecu/                  # BaseECU, EngineECU, TCU, BMS, DTCStore, and Embedded C99 core (ecu/c_core/)
-├── faults/               # 7-fault catalog & FaultInjector controller
-├── logs/                 # Generated CAN traffic logs & demo session summaries
-├── reports/              # Automated pytest runner & generated PASS/FAIL reports
-├── simulation/           # Deterministic SimulationClock & SimulationEngine
-├── tests/                # Incremental phase & boundary/regression pytest suites
-├── main.py               # CLI entry point (--check-env, --demo, --run-tests)
-└── requirements.txt
+| Feature | Description |
+| --- | --- |
+| 🚗 **Three Virtual ECUs** | Simulated EngineECU, transmission control unit (TCU), and battery management system (BMS) communicate over a virtual CAN bus. |
+| 📊 **Live Simulator Dashboard** | Inspect ECU states, simulated signals, CAN frame counts, errors, and active DTCs. |
+| 🚌 **CAN Message Monitoring** | View and log software-generated CAN frames. |
+| 🧰 **UDS Diagnostic Console** | Try supported diagnostic services such as session control, simulated reset, reading data identifiers, reading DTCs, and clearing DTCs. |
+| ⚠️ **Fault Injection** | Simulate conditions such as engine overheating, low battery voltage, high transmission oil temperature, and communication faults. |
+| 🗂️ **DBC Signal Encoding** | Encode and decode signals using the project's DBC definitions, including scaling and byte order examples. |
+| 🔐 **Frame Integrity Checks** | Exercise SAE J1850 CRC-8 checks using an embedded C99 implementation when available, with a Python fallback. |
+| 🧪 **Automated Software Checks** | Run the pytest suite for simulator, protocol, fault, dashboard, and regression behavior. |
+
+---
+
+# 🛠️ Tech Stack
+
+* **Python 3**
+* **Streamlit** for the interactive dashboard
+* **python-can** for virtual CAN messaging (and optional Linux SocketCAN)
+* **cantools** for DBC signal encoding and decoding
+* **ISO-TP and UDS** diagnostic protocol implementations for the documented scope
+* **pytest** for automated software checks
+* **Embedded C99 and ctypes** for CRC and counter-debouncing functionality, with a Python fallback
+
+---
+
+# 🏗️ Installation & Setup
+
+## 1. Clone the Repository
+
+```bash
+git clone <your-repository-url>
+cd automotive-ecu-can-simulator
 ```
 
----
+## 2. Create and Activate a Virtual Environment
 
-## Installation & Setup
+### macOS / Linux
 
-### 1. Clone & Create Virtual Environment
-**macOS / Linux:**
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
 ```
 
-**Windows (PowerShell):**
+### Windows (PowerShell)
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
+```
+
+## 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 2. Build the Embedded C99 Core (`GCC`)
-**macOS / Linux:**
+## 4. Optional: Build the C99 Core
+
+If GCC and `make` are installed, build the optional C library:
+
 ```bash
 make -C ecu/c_core
 ```
-**Windows (MinGW-w64 / GCC):**
-```powershell
-gcc -std=c99 -O2 -Wall -Wextra -Werror -shared ecu\c_core\ecu_core.c -o ecu\c_core\ecu_core.dll
-```
-*(If GCC is not installed, `ecu/c_core/c_bridge.py` automatically uses its verified pure-Python fallback.)*
 
-### 3. Optional: Linux SocketCAN (`vcan0`) Setup
-```bash
-sudo modprobe vcan
-sudo ip link add dev vcan0 type vcan
-sudo ip link set up vcan0
-python main.py --demo --interface socketcan --channel vcan0
-```
+The project uses its Python fallback when the compiled C library is unavailable.
 
----
+## 5. Run the Streamlit Dashboard
 
-## Usage
+From the project root, run:
 
-### Verify Environment & C99 Core
-```bash
-python main.py --check-env
-```
-
-### Run Deterministic CLI Demo & Generate Sample Logs
-```bash
-python main.py --demo
-```
-Outputs CAN traffic to [logs/sample_can_traffic.log](logs/sample_can_traffic.log) and UDS/DTC summary to [logs/sample_session_summary.json](logs/sample_session_summary.json).
-
-### Run Automated `pytest` Suite & Generate PASS/FAIL Reports
-```bash
-python main.py --run-tests
-# Or directly:
-python -m reports.test_runner
-```
-Generates `reports/test_report.html`, `reports/test_results.xml`, `reports/latest_results.json`, and [reports/test_summary.md](reports/test_summary.md).
-
-### Launch the Streamlit Dashboard
 ```bash
 streamlit run dashboard/app.py
 ```
 
+The dashboard starts with virtual ECUs and an in-memory CAN bus; it does not need a car or CAN adapter.
+
 ---
 
-## Documentation Index
+# ☁️ Deploy on Streamlit Community Cloud
 
-- **Architecture & Layer Design**: [docs/architecture.md](docs/architecture.md)
-- **Captured CAN, ISO-TP, UDS & DTC Examples**: [docs/protocol_examples.md](docs/protocol_examples.md)
-- **Technical Interview Walkthrough & Q&A**: [docs/interview_guide.md](docs/interview_guide.md)
-- **Latest Automated Test Summary**: [reports/test_summary.md](reports/test_summary.md)
+1. Push this repository to GitHub.
+2. Create a new app in Streamlit Community Cloud and select the repository.
+3. Set **Main file path** to:
+
+   ```text
+   dashboard/app.py
+   ```
+
+4. Deploy. Streamlit installs the packages listed in `requirements.txt`.
+
+The hosted app runs the software simulation. It cannot access a vehicle connected to your local computer.
+
+---
+
+# 🧪 Run the Demo and Automated Checks
+
+Run a deterministic command-line simulation and write sample logs:
+
+```bash
+python main.py --demo
+```
+
+Run the automated pytest suite and generate reports:
+
+```bash
+python main.py --run-tests
+```
+
+Check dependencies and whether the C backend is active:
+
+```bash
+python main.py --check-env
+```
+
+---
+
+# 📂 Project Structure
+
+```text
+automotive-ecu-can-simulator/
+├── dashboard/
+│   └── app.py              # Streamlit application entry point
+├── simulation/             # Simulation engine and deterministic clock
+├── ecu/                    # Virtual ECUs, DTC storage, and optional C core
+├── can_network/            # CAN frames and virtual/SocketCAN bus management
+├── diagnostics/            # ISO-TP transport and UDS client/server
+├── dbc/                    # DBC file and signal codec
+├── faults/                 # Fault definitions and injection
+├── tests/                  # Automated software tests
+├── reports/                # Test runner and generated results
+├── logs/                   # Sample and generated simulation logs
+├── main.py                 # CLI entry point
+├── requirements.txt        # Python dependencies
+└── README.md
+```
+
+---
+
+# 📚 Documentation
+
+* [System architecture](docs/architecture.md)
+* [CAN, ISO-TP, and UDS examples](docs/protocol_examples.md)
+* [Technical walkthrough and interview guide](docs/interview_guide.md)
+
+---
+
+# 🤝 Contributing
+
+Contributions are welcome. Fork the repository, create a feature branch, make your changes, and open a pull request.
+
+```bash
+git checkout -b feature/my-change
+git commit -m "Describe my change"
+git push origin feature/my-change
+```
+
+---
+
+# 📜 License
+
+Add the license terms for this repository here if a license has been selected.
+
+---
+
+💡 Developed by **Mohammad Hashim**.

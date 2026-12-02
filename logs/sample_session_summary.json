@@ -3,7 +3,7 @@
   "channel": "phase10_demo_bus",
   "sim_time_ms": 2270.0,
   "total_can_frames": 198,
-  "traffic_log": "/private/var/folders/gm/v_t2pp6j6pn1z_lz6lldcxj80000gn/T/pytest-of-mohammadhashim/pytest-13/test_cli_demo_generates_logs_a0/demo_can.log",
+  "traffic_log": "/private/var/folders/gm/v_t2pp6j6pn1z_lz6lldcxj80000gn/T/pytest-of-mohammadhashim/pytest-14/test_cli_demo_generates_logs_a0/demo_can.log",
   "fault_snapshot_dtcs": [
     {
       "ecu": "EngineECU",
