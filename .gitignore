@@ -1,0 +1,28 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Compiled Embedded C artifacts
+*.so
+*.dylib
+*.dll
+*.o
+ecu/c_core/build/
+
+# Runtime logs & generated reports
+logs/*.log
+logs/*.asc
+reports/*.html
+reports/*.xml
+reports/*.md
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

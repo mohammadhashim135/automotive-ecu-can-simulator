@@ -1,0 +1,66 @@
+VERSION ""
+
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: EngineECU TCU BMS
+
+
+BO_ 256 ENG_STATUS_1: 8 EngineECU
+ SG_ EngineRPM : 0|16@1+ (0.25,0) [0|8000] "rpm" TCU,BMS
+ SG_ EngineCoolantTemp : 16|8@1+ (1,-40) [-40|215] "degC" TCU
+ SG_ ThrottlePos : 24|8@1+ (0.5,0) [0|100] "%" TCU
+ SG_ EngAliveCounter : 48|4@1+ (1,0) [0|15] "" TCU,BMS
+ SG_ EngCRC8 : 56|8@1+ (1,0) [0|255] "" TCU,BMS
+
+BO_ 512 TCU_STATUS_1: 8 TCU
+ SG_ VehicleSpeed : 7|16@0+ (0.01,0) [0|300] "km/h" EngineECU
+ SG_ TransOilTemp : 23|8@0- (1,0) [-40|127] "degC" EngineECU
+ SG_ CurrentGear : 24|4@1- (1,0) [-1|6] "" EngineECU
+ SG_ TcuAliveCounter : 48|4@1+ (1,0) [0|15] "" EngineECU
+ SG_ TcuCRC8 : 56|8@1+ (1,0) [0|255] "" EngineECU
+
+BO_ 768 BMS_STATUS_1: 8 BMS
+ SG_ BatteryVoltage : 0|16@1+ (0.01,0) [0|60] "V" EngineECU
+ SG_ BatteryCurrent : 23|16@0- (0.1,0) [-500|500] "A" EngineECU
+ SG_ BatterySOC : 32|8@1+ (0.5,0) [0|100] "%" EngineECU
+ SG_ BmsAliveCounter : 48|4@1+ (1,0) [0|15] "" EngineECU
+ SG_ BmsCRC8 : 56|8@1+ (1,0) [0|255] "" EngineECU
+
+
+CM_ BO_ 256 "Periodic Engine ECU status frame (20 ms cycle, E2E CRC-8 in byte 7)";
+CM_ BO_ 512 "Periodic Transmission ECU status frame (50 ms cycle, Motorola signals + E2E CRC-8)";
+CM_ BO_ 768 "Periodic Battery Management System frame (100 ms cycle, mixed Intel/Motorola + E2E CRC-8)";
+CM_ SG_ 512 CurrentGear "-1=Reverse, 0=Neutral, 1..6=Forward gears";
+CM_ SG_ 768 BatteryCurrent "Positive=Charging, Negative=Discharging";
+VAL_ 512 CurrentGear -1 "Reverse" 0 "Neutral" 1 "Gear_1" 2 "Gear_2" 3 "Gear_3" 4 "Gear_4" 5 "Gear_5" 6 "Gear_6" ;
