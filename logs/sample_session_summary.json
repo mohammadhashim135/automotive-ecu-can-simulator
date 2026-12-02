@@ -1,0 +1,242 @@
+{
+  "can_backend": "virtual",
+  "channel": "phase10_demo_bus",
+  "sim_time_ms": 2270.0,
+  "total_can_frames": 198,
+  "traffic_log": "/private/var/folders/gm/v_t2pp6j6pn1z_lz6lldcxj80000gn/T/pytest-of-mohammadhashim/pytest-13/test_cli_demo_generates_logs_a0/demo_can.log",
+  "fault_snapshot_dtcs": [
+    {
+      "ecu": "EngineECU",
+      "code": "P0217",
+      "description": "Engine Coolant Overtemperature Condition",
+      "severity": "CRITICAL",
+      "status_mask": "0xAB",
+      "active": true,
+      "confirmed": true,
+      "occurrences": 1
+    },
+    {
+      "ecu": "BMS",
+      "code": "P0562",
+      "description": "System Voltage Low",
+      "severity": "HIGH",
+      "status_mask": "0xAB",
+      "active": true,
+      "confirmed": true,
+      "occurrences": 1
+    }
+  ],
+  "uds_exchanges": [
+    {
+      "label": "SessionControl_Extended",
+      "ecu": "EngineECU",
+      "request_hex": "10 03",
+      "response_hex": "50 03 01 F4 01 F4",
+      "positive": true,
+      "nrc": null
+    },
+    {
+      "label": "ReadDID_VIN_MultiFrame",
+      "ecu": "EngineECU",
+      "request_hex": "22 F1 90",
+      "response_hex": "62 F1 90 31 48 47 43 4D 38 32 36 33 33 41 30 30 34 33 35 32",
+      "positive": true,
+      "nrc": null
+    },
+    {
+      "label": "ReadDTC_EngineECU",
+      "ecu": "EngineECU",
+      "request_hex": "19 02 FF",
+      "response_hex": "59 02 FF 02 17 00 AB",
+      "positive": true,
+      "nrc": null
+    },
+    {
+      "label": "ReadDTC_BMS",
+      "ecu": "BMS",
+      "request_hex": "19 02 FF",
+      "response_hex": "59 02 FF 05 62 00 AB",
+      "positive": true,
+      "nrc": null
+    },
+    {
+      "label": "UnsupportedService_NRC",
+      "ecu": "EngineECU",
+      "request_hex": "27 01",
+      "response_hex": "7F 27 11",
+      "positive": false,
+      "nrc": "0x11 (serviceNotSupported)"
+    },
+    {
+      "label": "ClearDTC_EngineECU",
+      "ecu": "EngineECU",
+      "request_hex": "14 FF FF FF",
+      "response_hex": "54",
+      "positive": true,
+      "nrc": null
+    }
+  ],
+  "final_ecus": {
+    "EngineECU": {
+      "ecu_id": 1,
+      "name": "EngineECU",
+      "state": "RUN",
+      "tx_can_id": "0x100",
+      "tx_cycle_ms": 20,
+      "diag_req_id": "0x7E0",
+      "diag_resp_id": "0x7E8",
+      "software_version": "ENG_SW_01.04.00",
+      "serial_number": "ENG-2026-0001",
+      "vin": "1HGCM82633A004352",
+      "tx_count": 114,
+      "rx_count": 69,
+      "error_count": 0,
+      "signals": {
+        "EngineRPM": 822.93,
+        "EngineCoolantTemp": 88.0,
+        "ThrottlePos": 0.12
+      },
+      "peer_signals": {
+        "VehicleSpeed": 6.2,
+        "TransOilTemp": 78.0,
+        "CurrentGear": 0.0,
+        "TcuAliveCounter": 13.0,
+        "TcuCRC8": 207.0,
+        "BatteryVoltage": 13.8,
+        "BatteryCurrent": 14.9,
+        "BatterySOC": 85.0,
+        "BmsAliveCounter": 6.0,
+        "BmsCRC8": 227.0
+      },
+      "active_dtcs": [],
+      "all_dtcs": [],
+      "peer_timeouts": {
+        "TCU": false,
+        "BMS": false
+      },
+      "peer_monitor_details": [
+        {
+          "peer": "TCU",
+          "can_id": "0x200",
+          "timeout_ms": 200,
+          "last_rx_ms": 2260.0,
+          "rx_count": 46,
+          "invalid_frames": 0,
+          "timed_out": false,
+          "dtc": "U0101"
+        },
+        {
+          "peer": "BMS",
+          "can_id": "0x300",
+          "timeout_ms": 350,
+          "last_rx_ms": 2210.0,
+          "rx_count": 23,
+          "invalid_frames": 0,
+          "timed_out": false,
+          "dtc": "U0111"
+        }
+      ],
+      "uds_session": "EXTENDED"
+    },
+    "TCU": {
+      "ecu_id": 2,
+      "name": "TCU",
+      "state": "RUN",
+      "tx_can_id": "0x200",
+      "tx_cycle_ms": 50,
+      "diag_req_id": "0x7E1",
+      "diag_resp_id": "0x7E9",
+      "software_version": "TCU_SW_02.01.03",
+      "serial_number": "TCU-2026-0002",
+      "vin": "1HGCM82633A004352",
+      "tx_count": 46,
+      "rx_count": 114,
+      "error_count": 0,
+      "signals": {
+        "VehicleSpeed": 6.04,
+        "TransOilTemp": 77.75,
+        "CurrentGear": 0.0
+      },
+      "peer_signals": {
+        "EngineRPM": 823.0,
+        "EngineCoolantTemp": 88.0,
+        "ThrottlePos": 0.0,
+        "EngAliveCounter": 1.0,
+        "EngCRC8": 70.0
+      },
+      "active_dtcs": [],
+      "all_dtcs": [],
+      "peer_timeouts": {
+        "EngineECU": false
+      },
+      "peer_monitor_details": [
+        {
+          "peer": "EngineECU",
+          "can_id": "0x100",
+          "timeout_ms": 150,
+          "last_rx_ms": 2260.0,
+          "rx_count": 114,
+          "invalid_frames": 0,
+          "timed_out": false,
+          "dtc": "U0100"
+        }
+      ],
+      "uds_session": "DEFAULT"
+    },
+    "BMS": {
+      "ecu_id": 3,
+      "name": "BMS",
+      "state": "RUN",
+      "tx_can_id": "0x300",
+      "tx_cycle_ms": 100,
+      "diag_req_id": "0x7E2",
+      "diag_resp_id": "0x7EA",
+      "software_version": "BMS_SW_03.00.01",
+      "serial_number": "BMS-2026-0003",
+      "vin": "1HGCM82633A004352",
+      "tx_count": 23,
+      "rx_count": 114,
+      "error_count": 0,
+      "signals": {
+        "BatteryVoltage": 13.8,
+        "BatteryCurrent": 14.88,
+        "BatterySOC": 85.0
+      },
+      "peer_signals": {
+        "EngineRPM": 823.0,
+        "EngineCoolantTemp": 88.0,
+        "ThrottlePos": 0.0,
+        "EngAliveCounter": 1.0,
+        "EngCRC8": 70.0
+      },
+      "active_dtcs": [],
+      "all_dtcs": [
+        {
+          "code": "P0562",
+          "description": "System Voltage Low",
+          "severity": "HIGH",
+          "status_mask": "0xAA",
+          "active": false,
+          "confirmed": true,
+          "occurrences": 1
+        }
+      ],
+      "peer_timeouts": {
+        "EngineECU": false
+      },
+      "peer_monitor_details": [
+        {
+          "peer": "EngineECU",
+          "can_id": "0x100",
+          "timeout_ms": 150,
+          "last_rx_ms": 2260.0,
+          "rx_count": 114,
+          "invalid_frames": 0,
+          "timed_out": false,
+          "dtc": "U0100"
+        }
+      ],
+      "uds_session": "DEFAULT"
+    }
+  }
+}

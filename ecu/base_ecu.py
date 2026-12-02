@@ -140,6 +140,7 @@ class BaseECU(ABC):
         self.set_state(ECUState.RESETTING)
         self._alive_counter = 0
         self._last_tx_ms = None
+        self._start_ms = now_ms
         self._reset_until_ms = now_ms + reset_duration_ms
         for mon in self.peer_monitors.values():
             mon.last_rx_ms = None
@@ -166,6 +167,9 @@ class BaseECU(ABC):
         self._process_rx(now_ms)
         if self.diag_tick is not None:
             self.diag_tick(now_ms)
+
+        if self.state in (ECUState.OFF, ECUState.RESETTING):
+            return
 
         # 2. Update internal control/physical simulation
         self._update_internal_model(dt_ms, now_ms)
@@ -314,6 +318,12 @@ class BaseECU(ABC):
             "name": self.name,
             "state": self.state.value,
             "tx_can_id": f"0x{self.config.tx_can_id:03X}",
+            "tx_cycle_ms": self.config.tx_cycle_ms,
+            "diag_req_id": f"0x{self.config.diag_req_id:03X}",
+            "diag_resp_id": f"0x{self.config.diag_resp_id:03X}",
+            "software_version": self.config.software_version,
+            "serial_number": self.config.serial_number,
+            "vin": self.config.vin,
             "tx_count": self._tx_count,
             "rx_count": self._rx_count,
             "error_count": self._error_count,
@@ -335,4 +345,17 @@ class BaseECU(ABC):
             "peer_timeouts": {
                 m.peer_name: m.timed_out for m in self.peer_monitors.values()
             },
+            "peer_monitor_details": [
+                {
+                    "peer": m.peer_name,
+                    "can_id": f"0x{m.can_id:03X}",
+                    "timeout_ms": m.timeout_ms,
+                    "last_rx_ms": round(m.last_rx_ms, 1) if m.last_rx_ms is not None else None,
+                    "rx_count": m.rx_count,
+                    "invalid_frames": m.invalid_frame_count,
+                    "timed_out": m.timed_out,
+                    "dtc": m.dtc_code,
+                }
+                for m in self.peer_monitors.values()
+            ],
         }

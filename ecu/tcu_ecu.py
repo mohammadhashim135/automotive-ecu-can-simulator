@@ -67,7 +67,7 @@ class TransmissionECU(BaseECU):
 
         temp = self.signals["TransOilTemp"]
         temp += (self.ambient_trans_temp_c - temp) * min(1.0, dt_s * 2.0)
-        self.signals["TransOilTemp"] = round(max(-40.0, min(180.0, temp)), 2)
+        self.signals["TransOilTemp"] = round(max(-40.0, min(127.0, temp)), 2)
 
     def _evaluate_internal_faults(self, now_ms: float) -> None:
         overheat = self.signals["TransOilTemp"] >= self.TRANS_OVERHEAT_THRESHOLD_C

@@ -43,11 +43,13 @@ class UDSClient:
         ecu_configs: Dict[str, ECUConfig],
         diag_config: Optional[DiagnosticConfig] = None,
         step_callback: Optional[Callable[[float], float]] = None,
+        clock_getter: Optional[Callable[[], float]] = None,
     ) -> None:
         self.endpoint = endpoint
         self.ecu_configs = ecu_configs
         self.diag_config = diag_config or DiagnosticConfig()
         self.step_callback = step_callback
+        self.clock_getter = clock_getter
         self._now_ms: float = 0.0
 
         isotp_cfg = IsoTpConfig(
@@ -103,7 +105,11 @@ class UDSClient:
         # Drain stale frames before initiating transaction
         self.endpoint.drain()
 
-        start_ms = now_ms if now_ms is not None else self._now_ms
+        start_ms = (
+            now_ms
+            if now_ms is not None
+            else (self.clock_getter() if self.clock_getter is not None else self._now_ms)
+        )
         timeout = timeout_ms if timeout_ms is not None else float(self.diag_config.p2_timeout_ms)
 
         channel.send_pdu(pdu, start_ms)
@@ -138,7 +144,11 @@ class UDSClient:
         self, pdu: bytes, step_dt_ms: float = 10.0, now_ms: Optional[float] = None
     ) -> None:
         """Broadcast a functional request on 0x7DF (e.g., TesterPresent 0x3E 0x80)."""
-        start_ms = now_ms if now_ms is not None else self._now_ms
+        start_ms = (
+            now_ms
+            if now_ms is not None
+            else (self.clock_getter() if self.clock_getter is not None else self._now_ms)
+        )
         func_chan = IsoTpChannel(
             endpoint=self.endpoint,
             tx_can_id=self.diag_config.functional_req_id,

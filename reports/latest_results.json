@@ -1,0 +1,290 @@
+{
+  "generated_at_utc": "2026-12-02 07:01:51 UTC",
+  "exit_code": 0,
+  "total": 46,
+  "passed": 46,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "duration_s": 3.739,
+  "overall_status": "PASS",
+  "cases": [
+    {
+      "suite": "tests.test_phase10_integration",
+      "test": "test_cli_check_env_returns_zero",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase10_integration",
+      "test": "test_cli_demo_generates_logs_and_uds_summary",
+      "status": "PASS",
+      "time_s": 0.051
+    },
+    {
+      "suite": "tests.test_phase10_integration",
+      "test": "test_deliverable_docs_and_sample_artifacts_exist",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase10_integration",
+      "test": "test_cross_package_import_order_independence",
+      "status": "PASS",
+      "time_s": 0.866
+    },
+    {
+      "suite": "tests.test_phase2_setup",
+      "test": "test_default_configuration_ecus",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase2_setup",
+      "test": "test_logging_creates_log_file",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase2_setup",
+      "test": "test_embedded_c_library_loaded",
+      "status": "PASS",
+      "time_s": 0.0
+    },
+    {
+      "suite": "tests.test_phase2_setup",
+      "test": "test_crc8_c_matches_python_reference",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase2_setup",
+      "test": "test_debounce_controller_fail_heal_and_clear",
+      "status": "PASS",
+      "time_s": 0.0
+    },
+    {
+      "suite": "tests.test_phase3_can_network",
+      "test": "test_standard_11bit_id_and_classical_dlc_validation",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase3_can_network",
+      "test": "test_virtual_bus_multi_endpoint_delivery_and_isolation",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase3_can_network",
+      "test": "test_e2e_crc8_detects_corrupted_payload",
+      "status": "PASS",
+      "time_s": 0.0
+    },
+    {
+      "suite": "tests.test_phase3_can_network",
+      "test": "test_bus_history_and_traffic_file_logging",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase3_can_network",
+      "test": "test_socketcan_validation_on_unsupported_os",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase4_ecus",
+      "test": "test_ecu_unique_ids_states_and_periodic_tx",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase4_ecus",
+      "test": "test_three_ecu_signal_exchange_over_virtual_can",
+      "status": "PASS",
+      "time_s": 0.009
+    },
+    {
+      "suite": "tests.test_phase4_ecus",
+      "test": "test_communication_timeout_when_engine_ecu_stops",
+      "status": "PASS",
+      "time_s": 0.005
+    },
+    {
+      "suite": "tests.test_phase4_ecus",
+      "test": "test_corrupted_crc_payload_raises_u0401_and_error_count",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase4_ecus",
+      "test": "test_simulated_ecu_reset_transitions_cleanly",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase5_dbc",
+      "test": "test_dbc_loads_all_three_ecus_and_messages",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase5_dbc",
+      "test": "test_little_endian_and_offset_encoding_decoding",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase5_dbc",
+      "test": "test_big_endian_and_signed_negative_signals",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase5_dbc",
+      "test": "test_dbc_range_and_error_validation",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase5_dbc",
+      "test": "test_ecus_communicate_end_to_end_using_dbc_codec",
+      "status": "PASS",
+      "time_s": 0.011
+    },
+    {
+      "suite": "tests.test_phase6_uds",
+      "test": "test_uds_session_control_tester_present_and_s3_timeout",
+      "status": "PASS",
+      "time_s": 0.083
+    },
+    {
+      "suite": "tests.test_phase6_uds",
+      "test": "test_uds_read_did_single_and_multiframe_isotp",
+      "status": "PASS",
+      "time_s": 0.005
+    },
+    {
+      "suite": "tests.test_phase6_uds",
+      "test": "test_uds_ecu_reset_session_gating_and_execution",
+      "status": "PASS",
+      "time_s": 0.004
+    },
+    {
+      "suite": "tests.test_phase6_uds",
+      "test": "test_uds_read_and_clear_dtc_including_multiframe",
+      "status": "PASS",
+      "time_s": 0.008
+    },
+    {
+      "suite": "tests.test_phase6_uds",
+      "test": "test_uds_negative_responses_and_request_timeout",
+      "status": "PASS",
+      "time_s": 0.008
+    },
+    {
+      "suite": "tests.test_phase7_faults",
+      "test": "test_fault_catalog_has_all_seven_required_faults",
+      "status": "PASS",
+      "time_s": 0.0
+    },
+    {
+      "suite": "tests.test_phase7_faults",
+      "test": "test_thermal_and_voltage_fault_injection_and_dtc_clearing",
+      "status": "PASS",
+      "time_s": 0.022
+    },
+    {
+      "suite": "tests.test_phase7_faults",
+      "test": "test_missing_can_msg_and_ecu_comm_timeout_faults",
+      "status": "PASS",
+      "time_s": 0.008
+    },
+    {
+      "suite": "tests.test_phase7_faults",
+      "test": "test_invalid_can_payload_and_diag_timeout_faults",
+      "status": "PASS",
+      "time_s": 0.011
+    },
+    {
+      "suite": "tests.test_phase7_faults",
+      "test": "test_simulation_reset_clears_faults_and_clock",
+      "status": "PASS",
+      "time_s": 0.005
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_dbc_exact_min_max_boundary_roundtrip[256-signals0]",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_dbc_exact_min_max_boundary_roundtrip[256-signals1]",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_dbc_exact_min_max_boundary_roundtrip[512-signals2]",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_dbc_exact_min_max_boundary_roundtrip[512-signals3]",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_dbc_exact_min_max_boundary_roundtrip[768-signals4]",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_dbc_exact_min_max_boundary_roundtrip[768-signals5]",
+      "status": "PASS",
+      "time_s": 0.002
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_isotp_sf_to_ff_boundary_and_sequence_wraparound",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_isotp_n_bs_and_n_cr_timeouts_and_sequence_error",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_fault_threshold_and_clear_dtc_speed_interlock_boundaries",
+      "status": "PASS",
+      "time_s": 0.005
+    },
+    {
+      "suite": "tests.test_phase8_boundary_regression",
+      "test": "test_end_to_end_multi_fault_uds_recovery_regression",
+      "status": "PASS",
+      "time_s": 0.031
+    },
+    {
+      "suite": "tests.test_phase9_dashboard",
+      "test": "test_dashboard_hex_parser_and_uds_formatter",
+      "status": "PASS",
+      "time_s": 0.001
+    },
+    {
+      "suite": "tests.test_phase9_dashboard",
+      "test": "test_streamlit_dashboard_renders_and_interacts_cleanly",
+      "status": "PASS",
+      "time_s": 1.564
+    }
+  ],
+  "raw_output": "============================= test session starts ==============================\nplatform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- /Users/mohammadhashim/Mohammads-Codes/Rolce Royce/automotive-ecu-can-simulator/.venv/bin/python\ncachedir: .pytest_cache\nmetadata: {'Python': '3.13.7', 'Platform': 'macOS-27.2.1-arm64-arm-64bit-Mach-O', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'metadata': '3.1.1', 'html': '4.2.0', 'anyio': '4.16.0'}}\nrootdir: /Users/mohammadhashim/Mohammads-Codes/Rolce Royce/automotive-ecu-can-simulator\nconfigfile: pytest.ini\ntestpaths: tests\nplugins: metadata-3.1.1, html-4.2.0, anyio-4.16.0\ncollecting ... collected 46 items\n\ntests/test_phase10_integration.py::test_cli_check_env_returns_zero PASSED [  2%]\ntests/test_phase10_integration.py::test_cli_demo_generates_logs_and_uds_summary PASSED [  4%]\ntests/test_phase10_integration.py::test_deliverable_docs_and_sample_artifacts_exist PASSED [  6%]\ntests/test_phase10_integration.py::test_cross_package_import_order_independence PASSED [  8%]\ntests/test_phase2_setup.py::test_default_configuration_ecus PASSED       [ 10%]\ntests/test_phase2_setup.py::test_logging_creates_log_file PASSED         [ 13%]\ntests/test_phase2_setup.py::test_embedded_c_library_loaded PASSED        [ 15%]\ntests/test_phase2_setup.py::test_crc8_c_matches_python_reference PASSED  [ 17%]\ntests/test_phase2_setup.py::test_debounce_controller_fail_heal_and_clear PASSED [ 19%]\ntests/test_phase3_can_network.py::test_standard_11bit_id_and_classical_dlc_validation PASSED [ 21%]\ntests/test_phase3_can_network.py::test_virtual_bus_multi_endpoint_delivery_and_isolation PASSED [ 23%]\ntests/test_phase3_can_network.py::test_e2e_crc8_detects_corrupted_payload PASSED [ 26%]\ntests/test_phase3_can_network.py::test_bus_history_and_traffic_file_logging PASSED [ 28%]\ntests/test_phase3_can_network.py::test_socketcan_validation_on_unsupported_os PASSED [ 30%]\ntests/test_phase4_ecus.py::test_ecu_unique_ids_states_and_periodic_tx PASSED [ 32%]\ntests/test_phase4_ecus.py::test_three_ecu_signal_exchange_over_virtual_can PASSED [ 34%]\ntests/test_phase4_ecus.py::test_communication_timeout_when_engine_ecu_stops PASSED [ 36%]\ntests/test_phase4_ecus.py::test_corrupted_crc_payload_raises_u0401_and_error_count PASSED [ 39%]\ntests/test_phase4_ecus.py::test_simulated_ecu_reset_transitions_cleanly PASSED [ 41%]\ntests/test_phase5_dbc.py::test_dbc_loads_all_three_ecus_and_messages PASSED [ 43%]\ntests/test_phase5_dbc.py::test_little_endian_and_offset_encoding_decoding PASSED [ 45%]\ntests/test_phase5_dbc.py::test_big_endian_and_signed_negative_signals PASSED [ 47%]\ntests/test_phase5_dbc.py::test_dbc_range_and_error_validation PASSED     [ 50%]\ntests/test_phase5_dbc.py::test_ecus_communicate_end_to_end_using_dbc_codec PASSED [ 52%]\ntests/test_phase6_uds.py::test_uds_session_control_tester_present_and_s3_timeout PASSED [ 54%]\ntests/test_phase6_uds.py::test_uds_read_did_single_and_multiframe_isotp PASSED [ 56%]\ntests/test_phase6_uds.py::test_uds_ecu_reset_session_gating_and_execution PASSED [ 58%]\ntests/test_phase6_uds.py::test_uds_read_and_clear_dtc_including_multiframe PASSED [ 60%]\ntests/test_phase6_uds.py::test_uds_negative_responses_and_request_timeout PASSED [ 63%]\ntests/test_phase7_faults.py::test_fault_catalog_has_all_seven_required_faults PASSED [ 65%]\ntests/test_phase7_faults.py::test_thermal_and_voltage_fault_injection_and_dtc_clearing PASSED [ 67%]\ntests/test_phase7_faults.py::test_missing_can_msg_and_ecu_comm_timeout_faults PASSED [ 69%]\ntests/test_phase7_faults.py::test_invalid_can_payload_and_diag_timeout_faults PASSED [ 71%]\ntests/test_phase7_faults.py::test_simulation_reset_clears_faults_and_clock PASSED [ 73%]\ntests/test_phase8_boundary_regression.py::test_dbc_exact_min_max_boundary_roundtrip[256-signals0] PASSED [ 76%]\ntests/test_phase8_boundary_regression.py::test_dbc_exact_min_max_boundary_roundtrip[256-signals1] PASSED [ 78%]\ntests/test_phase8_boundary_regression.py::test_dbc_exact_min_max_boundary_roundtrip[512-signals2] PASSED [ 80%]\ntests/test_phase8_boundary_regression.py::test_dbc_exact_min_max_boundary_roundtrip[512-signals3] PASSED [ 82%]\ntests/test_phase8_boundary_regression.py::test_dbc_exact_min_max_boundary_roundtrip[768-signals4] PASSED [ 84%]\ntests/test_phase8_boundary_regression.py::test_dbc_exact_min_max_boundary_roundtrip[768-signals5] PASSED [ 86%]\ntests/test_phase8_boundary_regression.py::test_isotp_sf_to_ff_boundary_and_sequence_wraparound PASSED [ 89%]\ntests/test_phase8_boundary_regression.py::test_isotp_n_bs_and_n_cr_timeouts_and_sequence_error PASSED [ 91%]\ntests/test_phase8_boundary_regression.py::test_fault_threshold_and_clear_dtc_speed_interlock_boundaries PASSED [ 93%]\ntests/test_phase8_boundary_regression.py::test_end_to_end_multi_fault_uds_recovery_regression PASSED [ 95%]\ntests/test_phase9_dashboard.py::test_dashboard_hex_parser_and_uds_formatter PASSED [ 97%]\ntests/test_phase9_dashboard.py::test_streamlit_dashboard_renders_and_interacts_cleanly PASSED [100%]\n\n- generated xml file: /Users/mohammadhashim/Mohammads-Codes/Rolce Royce/automotive-ecu-can-simulator/reports/test_results.xml -\n- Generated html report: file:///Users/mohammadhashim/Mohammads-Codes/Rolce%20Royce/automotive-ecu-can-simulator/reports/test_report.html -\n============================== 46 passed in 3.74s ==============================\n"
+}
