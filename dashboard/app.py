@@ -30,96 +30,163 @@ from simulation import SimulationEngine, SimulationStatus
 
 _CUSTOM_CSS = """
 <style>
-    .stApp {
-        background: radial-gradient(circle at 18% 0%, #141A24 0%, #090B0F 60%);
+    /* Hide Streamlit top toolbar (Fork, GitHub, Menu, Deploy), footer & cloud badges */
+    [data-testid="stToolbar"],
+    [data-testid="stToolbarActions"],
+    [data-testid="stAppDeployButton"],
+    [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"],
+    [data-testid="manage-app-button"],
+    [data-testid="stHeaderActionElements"],
+    #MainMenu,
+    footer,
+    .stDeployButton,
+    div[class*="viewerBadge"],
+    div[class*="StatusWidget"],
+    a[href*="share.streamlit.io"],
+    a[href*="streamlit.io/cloud"] {
+        display: none !important;
+        visibility: hidden !important;
     }
-    .block-container {
-        padding-top: 1.25rem;
-        padding-bottom: 2.2rem;
-        max-width: 1440px;
+
+    /* Collapse header height for true full-screen cockpit while keeping sidebar expand button usable */
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+        border: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        pointer-events: none !important;
     }
+    header[data-testid="stHeader"] [data-testid="stExpandSidebarButton"],
+    [data-testid="stSidebarCollapsedControl"] {
+        pointer-events: auto !important;
+        background: #171114 !important;
+        border: 1px solid #3A2229 !important;
+        color: #E4E4E7 !important;
+        border-radius: 8px !important;
+    }
+
+    /* Full-screen Obsidian & Smoked Carbon Luxury Automotive Canvas */
+    .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"] {
+        background: radial-gradient(circle at 18% 0%, #260E15 0%, #0D090B 42%, #070506 100%) !important;
+        color: #F5F3F4;
+    }
+    .block-container,
+    [data-testid="stMainBlockContainer"] {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0.7rem 1.85rem 1.5rem 1.85rem !important;
+    }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #120D10 0%, #090708 100%) !important;
+        border-right: 1px solid #2D1F25 !important;
+    }
+    [data-testid="stSidebar"] > div:first-child {
+        padding-top: 1rem !important;
+    }
+
+    /* Compact Single-Line Title Integration */
+    [data-testid="stHeadingWithActionElements"] h1,
+    .block-container h1 {
+        font-size: 1.55rem !important;
+        font-weight: 650 !important;
+        letter-spacing: 0.02em !important;
+        color: #F5F3F4 !important;
+        margin: 0 0 0.45rem 0 !important;
+        padding: 0 !important;
+        line-height: 1.2 !important;
+    }
+
     /* Header Banner */
     .oem-header {
-        background: linear-gradient(135deg, #131822 0%, #0D1017 100%);
-        border: 1px solid #262E3D;
-        border-top: 2px solid #C8A96E;
+        background: linear-gradient(135deg, #1B1115 0%, #100B0E 65%, #170E12 100%);
+        border: 1px solid #332128;
+        border-top: 2px solid #C81E42;
         border-radius: 14px;
-        padding: 1.1rem 1.4rem;
-        margin-bottom: 1rem;
+        padding: 0.9rem 1.3rem;
+        margin-bottom: 0.85rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 0.75rem;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
     .oem-kicker {
-        color: #C8A96E;
+        color: #E03E5E;
         font-size: 0.72rem;
         font-weight: 700;
         letter-spacing: 0.16em;
         text-transform: uppercase;
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.18rem;
     }
     .oem-title {
-        color: #F3F4F6;
+        color: #F5F3F4;
         font-size: 1.55rem;
         font-weight: 600;
         letter-spacing: 0.02em;
         margin: 0;
     }
     .oem-sub {
-        color: #94A3B8;
+        color: #A89FA4;
         font-size: 0.84rem;
-        margin-top: 0.25rem;
+        margin-top: 0.15rem;
     }
+
     /* Instrument & ECU Cards */
     .gauge-panel {
-        background: linear-gradient(160deg, #131822 0%, #0C1017 100%);
-        border: 1px solid #242C3A;
+        background: linear-gradient(160deg, #181114 0%, #0D090B 100%);
+        border: 1px solid #2E2026;
         border-radius: 14px;
-        padding: 0.9rem 1rem 0.65rem 1rem;
+        padding: 0.85rem 1rem 0.6rem 1rem;
         text-align: center;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
     .gauge-label {
-        color: #9CA3AF;
+        color: #A89FA4;
         font-size: 0.72rem;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.15rem;
     }
     .ecu-card {
-        background: linear-gradient(155deg, #141923 0%, #0E121A 100%);
-        border: 1px solid #252D3B;
-        border-top: 2px solid #C8A96E;
+        background: linear-gradient(155deg, #181115 0%, #0D0A0C 100%);
+        border: 1px solid #2E2026;
+        border-top: 2px solid #C81E42;
         border-radius: 12px;
         padding: 0.95rem 1.1rem;
         margin-bottom: 0.75rem;
         transition: border-color 0.2s ease;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
     }
     .ecu-card-degraded {
-        border-top-color: #F59E0B;
-        border-color: rgba(245, 158, 11, 0.55);
-        box-shadow: 0 0 16px rgba(245, 158, 11, 0.12);
+        border-top-color: #EA580C;
+        border-color: rgba(234, 88, 12, 0.55);
+        box-shadow: 0 0 16px rgba(234, 88, 12, 0.14);
     }
     .ecu-card-off {
-        border-top-color: #64748B;
-        border-color: #334155;
+        border-top-color: #52525B;
+        border-color: #27272A;
         opacity: 0.82;
     }
     .ecu-domain {
-        color: #C8A96E;
+        color: #E03E5E;
         font-size: 0.68rem;
         font-weight: 700;
         letter-spacing: 0.14em;
         text-transform: uppercase;
     }
     .ecu-name {
-        color: #F1F5F9;
+        color: #F5F3F4;
         font-size: 1.05rem;
         font-weight: 600;
         margin-top: 2px;
     }
+
+    /* Status Pills (No Gold, No Blue) */
     .status-pill {
         display: inline-block;
         padding: 2px 10px;
@@ -128,40 +195,85 @@ _CUSTOM_CSS = """
         font-weight: 700;
         letter-spacing: 0.08em;
     }
-    .pill-run { background: rgba(34, 197, 94, 0.14); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.5); }
-    .pill-degraded { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.55); }
-    .pill-off { background: rgba(100, 116, 139, 0.2); color: #94A3B8; border: 1px solid #475569; }
-    .pill-reset { background: rgba(56, 189, 248, 0.15); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.5); }
-    .pill-crit { background: rgba(239, 68, 68, 0.16); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.55); }
-    .pill-high { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.55); }
-    .pill-med { background: rgba(96, 165, 250, 0.16); color: #93C5FD; border: 1px solid rgba(96, 165, 250, 0.5); }
+    .pill-run { background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.48); }
+    .pill-degraded { background: rgba(234, 88, 12, 0.16); color: #FB923C; border: 1px solid rgba(234, 88, 12, 0.55); }
+    .pill-off { background: rgba(113, 113, 122, 0.2); color: #A1A1AA; border: 1px solid #52525B; }
+    .pill-reset { background: rgba(228, 228, 231, 0.14); color: #E4E4E7; border: 1px solid rgba(228, 228, 231, 0.45); }
+    .pill-crit { background: rgba(225, 29, 72, 0.18); color: #FB7185; border: 1px solid rgba(225, 29, 72, 0.55); }
+    .pill-high { background: rgba(234, 88, 12, 0.16); color: #FB923C; border: 1px solid rgba(234, 88, 12, 0.55); }
+    .pill-med { background: rgba(192, 132, 252, 0.14); color: #D8B4FE; border: 1px solid rgba(192, 132, 252, 0.45); }
+
     .mono-badge {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        background: #1A212E;
-        color: #E2C992;
-        border: 1px solid #2C3647;
+        background: #1D1519;
+        color: #E4E4E7;
+        border: 1px solid #3A272E;
         padding: 2px 7px;
         border-radius: 6px;
         font-size: 0.76rem;
         font-variant-numeric: tabular-nums;
     }
     .topology-box {
-        background: linear-gradient(180deg, #10141D 0%, #0B0E14 100%);
-        border: 1px solid #232B39;
+        background: linear-gradient(180deg, #151013 0%, #0B080A 100%);
+        border: 1px solid #2E2026;
         border-radius: 12px;
         padding: 0.75rem 1rem;
         margin-bottom: 1rem;
     }
     .fault-row {
-        background: #111620;
-        border: 1px solid #222A38;
+        background: #140F12;
+        border: 1px solid #2D1F25;
         border-radius: 10px;
         padding: 0.75rem 0.9rem;
         margin-bottom: 0.5rem;
     }
+
+    /* Streamlit Widget & Typography Refinements */
+    .stMarkdown code {
+        color: #E4E4E7 !important;
+        background: #1D1519 !important;
+        border: 1px solid #35232A !important;
+        border-radius: 5px !important;
+        padding: 1px 5px !important;
+    }
     [data-testid="stMetricValue"] {
         font-variant-numeric: tabular-nums;
-        color: #F3F4F6;
+        color: #F5F3F4 !important;
+    }
+    [data-testid="stMetricLabel"] {
+        color: #A89FA4 !important;
+    }
+    button[kind="primary"] {
+        background: linear-gradient(135deg, #C81E42 0%, #92122E 100%) !important;
+        border: 1px solid #E11D48 !important;
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+    }
+    button[kind="primary"]:hover {
+        background: linear-gradient(135deg, #DC264D 0%, #A91636 100%) !important;
+        border-color: #FB7185 !important;
+    }
+    button[kind="secondary"] {
+        background: #181215 !important;
+        border: 1px solid #36252C !important;
+        color: #F5F3F4 !important;
+    }
+    button[kind="secondary"]:hover {
+        border-color: #C81E42 !important;
+        color: #FFFFFF !important;
+    }
+    [data-baseweb="tab-list"] {
+        border-bottom: 1px solid #2D1F25 !important;
+        gap: 0.4rem;
+    }
+    [data-baseweb="tab"] {
+        color: #A89FA4 !important;
+    }
+    [data-baseweb="tab"][aria-selected="true"] {
+        color: #F5F3F4 !important;
+    }
+    [data-baseweb="tab-highlight"] {
+        background-color: #C81E42 !important;
     }
 </style>
 """
@@ -267,7 +379,7 @@ def _render_arc_gauge(
     value: float,
     max_val: float,
     unit: str,
-    accent: str = "#C8A96E",
+    accent: str = "#C81E42",
     subtext: str = "",
     decimals: int = 0,
 ) -> str:
@@ -295,14 +407,14 @@ def _render_arc_gauge(
         f"<div class='gauge-label'>{label}</div>"
         f"<svg viewBox='0 0 180 132' width='100%' height='135'>"
         f"<path d='M {sx:.1f} {sy:.1f} A {radius} {radius} 0 {large_bg} 1 {bx:.1f} {by:.1f}' "
-        f"fill='none' stroke='#222A38' stroke-width='10' stroke-linecap='round'/>"
+        f"fill='none' stroke='#2B1E24' stroke-width='10' stroke-linecap='round'/>"
         f"<path d='M {sx:.1f} {sy:.1f} A {radius} {radius} 0 {large_fg} 1 {ex:.1f} {ey:.1f}' "
         f"fill='none' stroke='{accent}' stroke-width='10' stroke-linecap='round'/>"
-        f"<text x='{cx}' y='{cy + 4}' text-anchor='middle' fill='#F3F4F6' "
+        f"<text x='{cx}' y='{cy + 4}' text-anchor='middle' fill='#F5F3F4' "
         f"font-size='24' font-weight='600' font-family='ui-monospace, monospace'>{val_str}</text>"
-        f"<text x='{cx}' y='{cy + 22}' text-anchor='middle' fill='#94A3B8' "
+        f"<text x='{cx}' y='{cy + 22}' text-anchor='middle' fill='#A89FA4' "
         f"font-size='11' letter-spacing='1.5'>{unit}</text>"
-        f"<text x='{cx}' y='124' text-anchor='middle' fill='#C8A96E' "
+        f"<text x='{cx}' y='124' text-anchor='middle' fill='#D4D4D8' "
         f"font-size='10.5' font-weight='600'>{subtext}</text>"
         f"</svg></div>"
     )
@@ -311,53 +423,53 @@ def _render_arc_gauge(
 def _render_topology_svg(snapshot: Dict[str, Any]) -> str:
     """Render an OEM chassis CAN-bus topology schematic with live node states."""
     color_map = {
-        "RUN": "#22C55E",
-        "DEGRADED": "#F59E0B",
-        "OFF": "#64748B",
-        "RESETTING": "#38BDF8",
+        "RUN": "#10B981",
+        "DEGRADED": "#EA580C",
+        "OFF": "#71717A",
+        "RESETTING": "#E4E4E7",
     }
     eng = snapshot["ecus"]["EngineECU"]
     tcu = snapshot["ecus"]["TCU"]
     bms = snapshot["ecus"]["BMS"]
-    c_eng = color_map.get(eng["state"], "#C8A96E")
-    c_tcu = color_map.get(tcu["state"], "#C8A96E")
-    c_bms = color_map.get(bms["state"], "#C8A96E")
+    c_eng = color_map.get(eng["state"], "#C81E42")
+    c_tcu = color_map.get(tcu["state"], "#C81E42")
+    c_bms = color_map.get(bms["state"], "#C81E42")
 
     return (
         "<div class='topology-box'>"
         "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'>"
-        "<span style='color:#C8A96E;font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;'>"
+        "<span style='color:#E03E5E;font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;'>"
         "Vehicle Powertrain &amp; Diagnostic Bus Topology (500 kbps Classical 11-bit CAN)</span>"
-        "<span style='color:#94A3B8;font-size:0.75rem;'>Functional Broadcast: <code>0x7DF</code></span>"
+        "<span style='color:#A89FA4;font-size:0.75rem;'>Functional Broadcast: <code>0x7DF</code></span>"
         "</div>"
         "<svg viewBox='0 0 960 112' width='100%' height='108'>"
-        "<line x1='90' y1='86' x2='870' y2='86' stroke='#C8A96E' stroke-width='3' stroke-linecap='round'/>"
-        "<text x='480' y='104' text-anchor='middle' fill='#94A3B8' font-size='11' "
+        "<line x1='90' y1='86' x2='870' y2='86' stroke='#C81E42' stroke-width='3' stroke-linecap='round'/>"
+        "<text x='480' y='104' text-anchor='middle' fill='#A89FA4' font-size='11' "
         "font-family='ui-monospace, monospace'>VIRTUAL CAN BACKBONE (python-can VirtualBus / SocketCAN)</text>"
         # EngineECU
-        f"<rect x='30' y='10' width='200' height='56' rx='10' fill='#141A24' stroke='{c_eng}' stroke-width='1.8'/>"
+        f"<rect x='30' y='10' width='200' height='56' rx='10' fill='#171114' stroke='{c_eng}' stroke-width='1.8'/>"
         f"<circle cx='48' cy='28' r='5' fill='{c_eng}'/>"
-        "<text x='62' y='32' fill='#F3F4F6' font-size='13' font-weight='600'>EngineECU (ECM)</text>"
-        "<text x='48' y='52' fill='#94A3B8' font-size='11' font-family='ui-monospace, monospace'>0x100 · UDS 0x7E0/7E8</text>"
+        "<text x='62' y='32' fill='#F5F3F4' font-size='13' font-weight='600'>EngineECU (ECM)</text>"
+        "<text x='48' y='52' fill='#A89FA4' font-size='11' font-family='ui-monospace, monospace'>0x100 · UDS 0x7E0/7E8</text>"
         f"<line x1='130' y1='66' x2='130' y2='86' stroke='{c_eng}' stroke-width='2'/>"
         # TCU
-        f"<rect x='265' y='10' width='200' height='56' rx='10' fill='#141A24' stroke='{c_tcu}' stroke-width='1.8'/>"
+        f"<rect x='265' y='10' width='200' height='56' rx='10' fill='#171114' stroke='{c_tcu}' stroke-width='1.8'/>"
         f"<circle cx='283' cy='28' r='5' fill='{c_tcu}'/>"
-        "<text x='297' y='32' fill='#F3F4F6' font-size='13' font-weight='600'>Transmission (TCU)</text>"
-        "<text x='283' y='52' fill='#94A3B8' font-size='11' font-family='ui-monospace, monospace'>0x200 · UDS 0x7E1/7E9</text>"
+        "<text x='297' y='32' fill='#F5F3F4' font-size='13' font-weight='600'>Transmission (TCU)</text>"
+        "<text x='283' y='52' fill='#A89FA4' font-size='11' font-family='ui-monospace, monospace'>0x200 · UDS 0x7E1/7E9</text>"
         f"<line x1='365' y1='66' x2='365' y2='86' stroke='{c_tcu}' stroke-width='2'/>"
         # BMS
-        f"<rect x='500' y='10' width='200' height='56' rx='10' fill='#141A24' stroke='{c_bms}' stroke-width='1.8'/>"
+        f"<rect x='500' y='10' width='200' height='56' rx='10' fill='#171114' stroke='{c_bms}' stroke-width='1.8'/>"
         f"<circle cx='518' cy='28' r='5' fill='{c_bms}'/>"
-        "<text x='532' y='32' fill='#F3F4F6' font-size='13' font-weight='600'>Battery Mgmt (BMS)</text>"
-        "<text x='518' y='52' fill='#94A3B8' font-size='11' font-family='ui-monospace, monospace'>0x300 · UDS 0x7E2/7EA</text>"
+        "<text x='532' y='32' fill='#F5F3F4' font-size='13' font-weight='600'>Battery Mgmt (BMS)</text>"
+        "<text x='518' y='52' fill='#A89FA4' font-size='11' font-family='ui-monospace, monospace'>0x300 · UDS 0x7E2/7EA</text>"
         f"<line x1='600' y1='66' x2='600' y2='86' stroke='{c_bms}' stroke-width='2'/>"
         # UDS Tester
-        "<rect x='735' y='10' width='195' height='56' rx='10' fill='#141A24' stroke='#C8A96E' stroke-width='1.5' stroke-dasharray='5 3'/>"
-        "<circle cx='753' cy='28' r='5' fill='#C8A96E'/>"
-        "<text x='767' y='32' fill='#E2C992' font-size='13' font-weight='600'>OBD / UDS Tester</text>"
-        "<text x='753' y='52' fill='#94A3B8' font-size='11' font-family='ui-monospace, monospace'>ISO-TP · ISO 14229</text>"
-        "<line x1='832' y1='66' x2='832' y2='86' stroke='#C8A96E' stroke-width='2'/>"
+        "<rect x='735' y='10' width='195' height='56' rx='10' fill='#171114' stroke='#D4D4D8' stroke-width='1.5' stroke-dasharray='5 3'/>"
+        "<circle cx='753' cy='28' r='5' fill='#C81E42'/>"
+        "<text x='767' y='32' fill='#F5F3F4' font-size='13' font-weight='600'>OBD / UDS Tester</text>"
+        "<text x='753' y='52' fill='#A89FA4' font-size='11' font-family='ui-monospace, monospace'>ISO-TP · ISO 14229</text>"
+        "<line x1='832' y1='66' x2='832' y2='86' stroke='#D4D4D8' stroke-width='2'/>"
         "</svg></div>"
     )
 
@@ -383,13 +495,13 @@ def _render_ecu_card(
             f"<div style='display:flex;justify-content:space-between;align-items:flex-start;'>"
             f"<div><div class='ecu-domain'>{domain}</div><div class='ecu-name'>{title}</div></div>"
             f"{_state_pill_html(state)}</div>"
-            f"<div style='margin-top:8px;font-size:0.80rem;color:#94A3B8;'>"
+            f"<div style='margin-top:8px;font-size:0.80rem;color:#A89FA4;'>"
             f"ID <span class='mono-badge'>0x{snap['ecu_id']:02X}</span> &nbsp;"
             f"TX <span class='mono-badge'>{snap['tx_can_id']}</span> @ {snap.get('tx_cycle_ms', '-')}ms &nbsp;"
             f"UDS <span class='mono-badge'>{snap.get('diag_req_id')}/{snap.get('diag_resp_id')}</span>"
             f"</div>"
-            f"<div style='margin-top:6px;font-size:0.77rem;color:#7E8FA6;'>"
-            f"Session: <b style='color:#E2C992;'>{snap.get('uds_session', 'DEFAULT')}</b> &nbsp;|&nbsp; "
+            f"<div style='margin-top:6px;font-size:0.77rem;color:#8E8489;'>"
+            f"Session: <b style='color:#F5F3F4;'>{snap.get('uds_session', 'DEFAULT')}</b> &nbsp;|&nbsp; "
             f"SW: <code>{snap.get('software_version', '')}</code>"
             f"</div></div>",
             unsafe_allow_html=True,
@@ -500,6 +612,7 @@ def main() -> None:
         page_title="Automotive ECU Diagnostics & CAN Simulator",
         page_icon="🚘",
         layout="wide",
+        initial_sidebar_state="expanded",
     )
     st.markdown(_CUSTOM_CSS, unsafe_allow_html=True)
     _init_session_state()
@@ -565,9 +678,9 @@ def main() -> None:
         )
         st.caption("VirtualBus simulation · ISO 14229 / 15765 diagnostics")
         st.markdown(
-            "<div style='margin-top:18px; padding-top:10px; border-top:1px solid rgba(148,163,184,.22);'>"
+            "<div style='margin-top:18px; padding-top:10px; border-top:1px solid rgba(212,212,216,.18);'>"
             "<span class='oem-kicker' style='font-size:.66rem;'>Designed &amp; Engineered by</span><br>"
-            "<span style='color:#d7e2ee; font-size:.82rem; font-weight:600;'>Mohammad Hashim</span>"
+            "<span style='color:#F5F3F4; font-size:.82rem; font-weight:600;'>Mohammad Hashim</span>"
             "</div>",
             unsafe_allow_html=True,
         )
@@ -616,7 +729,7 @@ def main() -> None:
                 eng_sigs.get("EngineRPM", 0.0),
                 8000.0,
                 "RPM",
-                accent="#C8A96E",
+                accent="#C81E42",
                 subtext=f"THROTTLE {eng_sigs.get('ThrottlePos', 0.0):.0f}%",
             ),
             unsafe_allow_html=True,
@@ -627,7 +740,7 @@ def main() -> None:
                 tcu_sigs.get("VehicleSpeed", 0.0),
                 260.0,
                 "KM/H",
-                accent="#E2C992",
+                accent="#E4E4E7",
                 subtext=f"GEAR {gear_txt}",
                 decimals=1,
             ),
@@ -640,7 +753,7 @@ def main() -> None:
                 coolant,
                 140.0,
                 "°C COOLANT",
-                accent="#EF4444" if coolant >= 110.0 else "#38BDF8",
+                accent="#EF4444" if coolant >= 110.0 else "#EA580C",
                 subtext=f"TRANS OIL {tcu_sigs.get('TransOilTemp', 0.0):.0f}°C",
                 decimals=1,
             ),
@@ -653,7 +766,7 @@ def main() -> None:
                 volt,
                 16.0,
                 "VOLTS",
-                accent="#F59E0B" if volt < 11.5 else "#22C55E",
+                accent="#EA580C" if volt < 11.5 else "#10B981",
                 subtext=f"SOC {bms_sigs.get('BatterySOC', 0.0):.1f}% · {bms_sigs.get('BatteryCurrent', 0.0):+.1f}A",
                 decimals=2,
             ),
@@ -682,14 +795,14 @@ def main() -> None:
             ch1, ch2 = st.columns(2)
             with ch1:
                 st.markdown("**Powertrain: Engine RPM & Throttle (%)**")
-                st.line_chart(hist_idx[["EngineRPM", "ThrottlePos"]])
+                st.line_chart(hist_idx[["EngineRPM", "ThrottlePos"]], color=["#C81E42", "#D4D4D8"])
                 st.markdown("**Drivetrain: Vehicle Speed (km/h)**")
-                st.line_chart(hist_idx[["VehicleSpeed"]])
+                st.line_chart(hist_idx[["VehicleSpeed"]], color=["#E4E4E7"])
             with ch2:
                 st.markdown("**Thermal: Coolant & Transmission Oil (°C)**")
-                st.line_chart(hist_idx[["EngineCoolantTemp", "TransOilTemp"]])
+                st.line_chart(hist_idx[["EngineCoolantTemp", "TransOilTemp"]], color=["#EA580C", "#FB7185"])
                 st.markdown("**Energy: Battery Voltage (V) & SOC (%)**")
-                st.line_chart(hist_idx[["BatteryVoltage", "BatterySOC"]])
+                st.line_chart(hist_idx[["BatteryVoltage", "BatterySOC"]], color=["#10B981", "#A1A1AA"])
         else:
             st.info("Start or step the simulation to record telemetry history.")
 
@@ -825,7 +938,7 @@ def main() -> None:
             state_badge = "🔴 ACTIVE" if fault["active"] else "⚪ STANDBY"
             c_info.markdown(
                 f"**{fault['name']}** <span class='mono-badge'>{fault['fault_id']}</span> — {state_badge}  \n"
-                f"<span style='color:#94A3B8;font-size:0.85rem;'>{fault['description']} "
+                f"<span style='color:#A89FA4;font-size:0.85rem;'>{fault['description']} "
                 f"(Trigger: <i>{fault['detection_condition']}</i>)</span>",
                 unsafe_allow_html=True,
             )
