@@ -6,7 +6,7 @@ A Streamlit dashboard for exploring a **software-simulated vehicle network**. It
 
 ---
 
-# 📌 Overview
+## 📌 Overview
 
 The simulator lets you interact with a small virtual vehicle network and inspect how its components behave. You can:
 
@@ -21,7 +21,7 @@ The CAN, ISO-TP, and UDS features cover the documented project scope. They are n
 
 ---
 
-# 🚀 Features
+## 🚀 Features
 
 | Feature | Description |
 | --- | --- |
@@ -36,7 +36,7 @@ The CAN, ISO-TP, and UDS features cover the documented project scope. They are n
 
 ---
 
-# 🛠️ Tech Stack
+## 🛠️ Tech Stack
 
 * **Python 3**
 * **Streamlit** for the interactive dashboard
@@ -48,12 +48,12 @@ The CAN, ISO-TP, and UDS features cover the documented project scope. They are n
 
 ---
 
-# 🏗️ Installation & Setup
+## 🏗️ Installation & Setup
 
 ## 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/mohammadhashim135/automotive-ecu-can-simulator.git
 cd automotive-ecu-can-simulator
 ```
 
@@ -101,7 +101,7 @@ The dashboard starts with virtual ECUs and an in-memory CAN bus; it does not nee
 
 ---
 
-# ☁️ Deploy on Streamlit Community Cloud
+## ☁️ Deploy on Streamlit Community Cloud
 
 1. Push this repository to GitHub.
 2. Create a new app in Streamlit Community Cloud and select the repository.
@@ -117,7 +117,7 @@ The hosted app runs the software simulation. It cannot access a vehicle connecte
 
 ---
 
-# 🧪 Run the Demo and Automated Checks
+## 🧪 Run the Demo and Automated Checks
 
 Run a deterministic command-line simulation and write sample logs:
 
@@ -139,7 +139,7 @@ python main.py --check-env
 
 ---
 
-# 📂 Project Structure
+## 📂 Project Structure
 
 ```text
 automotive-ecu-can-simulator/
@@ -161,7 +161,7 @@ automotive-ecu-can-simulator/
 
 ---
 
-# 📚 Documentation
+## 📚 Documentation
 
 * [System architecture](docs/architecture.md)
 * [CAN, ISO-TP, and UDS examples](docs/protocol_examples.md)
@@ -169,7 +169,7 @@ automotive-ecu-can-simulator/
 
 ---
 
-# 🤝 Contributing
+## 🤝 Contributing
 
 Contributions are welcome. Fork the repository, create a feature branch, make your changes, and open a pull request.
 
@@ -181,10 +181,8 @@ git push origin feature/my-change
 
 ---
 
-# 📜 License
-
-Add the license terms for this repository here if a license has been selected.
-
 ---
 
-💡 Developed by **Mohammad Hashim**.
+## 👨‍💻 Author
+
+Developed by [Mohammad Hashim](https://github.com/mohammadhashim135).
